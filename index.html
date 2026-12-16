@@ -1,0 +1,2132 @@
+<!DOCTYPE html>
+<html lang="om" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Magaalaa Bulee Horaa | Bule Hora City Administration Portal</title>
+
+  <!-- Load Tailwind CSS via CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Load Inter & Noto Sans Ethiopic for crisp Latin (Afaan Oromo / English) and Amharic typography -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Ethiopic:wght@400;500;600;700&display=swap"
+    rel="stylesheet"
+  />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'Noto Sans Ethiopic', 'system-ui', 'sans-serif'],
+            ethiopic: ['Noto Sans Ethiopic', 'Inter', 'sans-serif'],
+          },
+          colors: {
+            civic: {
+              950: '#071d18',
+              900: '#0b2f26',
+              800: '#104437',
+              700: '#165b4a',
+              600: '#1d735d',
+              500: '#278f75',
+              100: '#dcf3ec',
+              50: '#f2fbf8',
+            },
+            coffee: {
+              900: '#3b2314',
+              700: '#6b3f23',
+              600: '#8a522e',
+              500: '#b46b3b',
+              100: '#f9efe6',
+              50: '#fdf8f3',
+            },
+            gold: {
+              500: '#d99b26',
+              400: '#eab338',
+              100: '#fef6e4',
+            },
+          },
+          boxShadow: {
+            civic: '0 10px 30px -10px rgba(11, 47, 38, 0.12)',
+            card: '0 4px 20px -4px rgba(15, 23, 42, 0.06)',
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    /* Subtle civic pattern background and custom scrollbars */
+    .civic-pattern {
+      background-color: #0b2f26;
+      background-image:
+        radial-gradient(circle at 15% 20%, rgba(39, 143, 117, 0.28) 0%, transparent 45%),
+        radial-gradient(circle at 85% 75%, rgba(217, 155, 38, 0.16) 0%, transparent 45%),
+        linear-gradient(135deg, rgba(7, 29, 24, 0.94) 0%, rgba(16, 68, 55, 0.88) 100%);
+    }
+
+    .glass-panel {
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(12px);
+    }
+
+    @keyframes fadeInSlide {
+      from {
+        opacity: 0;
+        transform: translateY(8px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .animate-fade-in {
+      animation: fadeInSlide 0.28s ease-out forwards;
+    }
+  </style>
+</head>
+
+<body class="bg-slate-50 text-slate-800 antialiased selection:bg-civic-600 selection:text-white">
+  <!-- Live Toast / Notification Banner (replaces alert()) -->
+  <div
+    id="toastContainer"
+    class="fixed bottom-5 right-5 z-[70] flex flex-col gap-2.5 max-w-sm w-full pointer-events-none px-4 sm:px-0"
+    aria-live="polite"
+  ></div>
+
+  <!-- Top Civic Utility & Announcement Bar -->
+  <div class="bg-civic-950 text-civic-50 text-xs sm:text-sm border-b border-civic-800/80">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-2 flex flex-col sm:flex-row items-center justify-between gap-2">
+      <div class="flex flex-wrap items-center justify-center sm:justify-start gap-3 text-xs text-civic-100">
+        <span class="inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-semibold bg-gold-500 text-slate-950 shrink-0" id="topBadge">
+          BEKSIISA
+        </span>
+        <span id="topHotlineText" class="font-semibold text-gold-400">Hotline: 9141</span>
+        <span class="text-civic-600">|</span>
+        <span>info@bulehoracity.gov.et</span>
+        <span class="hidden md:inline text-civic-600">|</span>
+        <span id="topAnnouncementText" class="hidden md:inline truncate text-civic-100 font-medium">
+          Magaalaa Bulee Horaa — Tajaajilli E-Services fi Galmeen Gibiraa Baniidha.
+        </span>
+      </div>
+
+      <div class="flex items-center gap-3 shrink-0 text-xs text-civic-200">
+        <span class="hidden xl:inline-flex items-center gap-1.5">
+          <svg class="w-3.5 h-3.5 text-gold-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z" />
+          </svg>
+          <span>+251 46 443 0120</span>
+        </span>
+
+        <!-- Language Switcher (Afaan Oromo default, English, Amharic) -->
+        <div class="inline-flex items-center rounded-lg bg-civic-900 p-0.5 border border-civic-700/70" role="group" aria-label="Language Selector">
+          <button
+            type="button"
+            data-lang="om"
+            onclick="setLanguage('om')"
+            class="lang-btn px-2.5 py-1 rounded-md text-xs font-semibold transition bg-gold-500 text-slate-950"
+          >
+            Afaan Oromo
+          </button>
+          <button
+            type="button"
+            data-lang="en"
+            onclick="setLanguage('en')"
+            class="lang-btn px-2.5 py-1 rounded-md text-xs font-medium transition text-civic-200 hover:text-white"
+          >
+            English
+          </button>
+          <button
+            type="button"
+            data-lang="am"
+            onclick="setLanguage('am')"
+            class="lang-btn px-2.5 py-1 rounded-md text-xs font-medium transition text-civic-200 hover:text-white"
+          >
+            አማርኛ
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Sticky Municipal Navigation Header -->
+  <header class="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-slate-200/90 shadow-sm">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex items-center justify-between h-16 lg:h-20 gap-4">
+        <!-- Brand / Emblem -->
+        <a href="#top" class="flex items-center gap-3 min-w-0 group">
+          <div class="w-11 h-11 rounded-xl bg-civic-800 text-white flex items-center justify-center shadow-md group-hover:bg-civic-700 transition shrink-0 relative overflow-hidden">
+            <!-- Oromia Regional Government Inspired Emblem SVG -->
+            <svg class="w-8 h-8" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="Oromia Regional Government Emblem">
+              <circle cx="20" cy="20" r="17" fill="#0b2f26" stroke="#eab338" stroke-width="2" />
+              <circle cx="20" cy="20" r="13.5" stroke="#ffffff" stroke-width="1.2" stroke-dasharray="2.5 2" />
+              <!-- Odaa / Highland Crown Motif -->
+              <path d="M12 24C13.5 17.5 16.5 14 20 14C23.5 14 26.5 17.5 28 24" stroke="#eab338" stroke-width="2.2" stroke-linecap="round" />
+              <path d="M10 26.5C13.5 23.5 16.8 22.5 20 22.5C23.2 22.5 26.5 23.5 30 26.5" stroke="#ffffff" stroke-width="1.8" stroke-linecap="round" />
+              <circle cx="20" cy="11.5" r="2.2" fill="#eab338" />
+            </svg>
+          </div>
+          <div class="min-w-0">
+            <div class="flex items-center gap-2">
+              <span id="brandTitle" class="font-extrabold text-slate-900 text-base sm:text-lg tracking-tight truncate">
+                Magaalaa Bulee Horaa
+              </span>
+              <span class="hidden xl:inline-block text-[11px] font-semibold px-2 py-0.5 rounded-full bg-civic-100 text-civic-800 border border-civic-200">
+                Mootummaa Naannoo Oromiyaa • Kibba Oromiyaa
+              </span>
+            </div>
+            <p id="brandSubtitle" class="text-xs text-slate-500 truncate">
+              Bulchiinsa Magaalaa &amp; Tajaajila Hawaasaa
+            </p>
+          </div>
+        </a>
+
+        <!-- Desktop Navigation Links -->
+        <nav class="hidden lg:flex items-center gap-1 text-sm font-semibold text-slate-700">
+          <a href="#top" id="navWelcome" class="px-2.5 py-2 rounded-lg hover:bg-civic-50 hover:text-civic-700 transition">
+            Simannaa
+          </a>
+          <a href="#about" id="navAbout" class="px-2.5 py-2 rounded-lg hover:bg-civic-50 hover:text-civic-700 transition">
+            Waa’ee Magaalichaa
+          </a>
+          <a href="#services" id="navServices" class="px-2.5 py-2 rounded-lg hover:bg-civic-50 hover:text-civic-700 transition">
+            Tajaajila
+          </a>
+          <a href="#announcements" id="navNews" class="px-2.5 py-2 rounded-lg hover:bg-civic-50 hover:text-civic-700 transition">
+            Oduu &amp; Beksiisa
+          </a>
+          <a href="#administration" id="navAdmin" class="px-2.5 py-2 rounded-lg hover:bg-civic-50 hover:text-civic-700 transition">
+            Bulchiinsa
+          </a>
+          <a href="#contact-support" id="navContact" class="px-2.5 py-2 rounded-lg hover:bg-civic-50 hover:text-civic-700 transition">
+            Quunnamtii
+          </a>
+          <button
+            type="button"
+            onclick="openInquiryModal('general')"
+            id="navRequestBtn"
+            class="ml-1.5 px-4 py-2.5 rounded-xl bg-civic-700 hover:bg-civic-800 text-white font-semibold shadow-sm transition inline-flex items-center gap-1.5"
+          >
+            <span>Gaaffii Dhiyeessi</span>
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7l5 5m0 0l-5 5m5-5H6" />
+            </svg>
+          </button>
+        </nav>
+
+        <!-- Mobile Menu Button -->
+        <button
+          type="button"
+          id="mobileMenuBtn"
+          onclick="toggleMobileMenu()"
+          class="lg:hidden p-2.5 rounded-xl border border-slate-200 text-slate-700 hover:bg-slate-100 transition"
+          aria-label="Toggle Menu"
+          aria-expanded="false"
+        >
+          <svg id="menuOpenIcon" class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" />
+          </svg>
+          <svg id="menuCloseIcon" class="w-6 h-6 hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <!-- Mobile Navigation Drawer -->
+      <div id="mobileMenu" class="lg:hidden hidden pb-4 pt-2 border-t border-slate-100 space-y-1 animate-fade-in">
+        <a href="#top" onclick="closeMobileMenu()" class="block px-3.5 py-2.5 rounded-xl text-sm font-semibold text-slate-700 hover:bg-civic-50 hover:text-civic-700" id="mobNavWelcome">
+          Simannaa
+        </a>
+        <a href="#about" onclick="closeMobileMenu()" class="block px-3.5 py-2.5 rounded-xl text-sm font-semibold text-slate-700 hover:bg-civic-50 hover:text-civic-700" id="mobNavAbout">
+          Waa’ee Magaalichaa
+        </a>
+        <a href="#services" onclick="closeMobileMenu()" class="block px-3.5 py-2.5 rounded-xl text-sm font-semibold text-slate-700 hover:bg-civic-50 hover:text-civic-700" id="mobNavServices">
+          Tajaajila
+        </a>
+        <a href="#announcements" onclick="closeMobileMenu()" class="block px-3.5 py-2.5 rounded-xl text-sm font-semibold text-slate-700 hover:bg-civic-50 hover:text-civic-700" id="mobNavNews">
+          Oduu &amp; Beksiisa
+        </a>
+        <a href="#administration" onclick="closeMobileMenu()" class="block px-3.5 py-2.5 rounded-xl text-sm font-semibold text-slate-700 hover:bg-civic-50 hover:text-civic-700" id="mobNavAdmin">
+          Bulchiinsa
+        </a>
+        <a href="#contact-support" onclick="closeMobileMenu()" class="block px-3.5 py-2.5 rounded-xl text-sm font-semibold text-slate-700 hover:bg-civic-50 hover:text-civic-700" id="mobNavContact">
+          Quunnamtii
+        </a>
+        <div class="pt-2">
+          <button
+            type="button"
+            onclick="closeMobileMenu(); openInquiryModal();"
+            id="mobNavRequestBtn"
+            class="w-full px-4 py-3 rounded-xl bg-civic-700 hover:bg-civic-800 text-white text-sm font-semibold text-center transition"
+          >
+            Gaaffii Tajaajilaa Dhiyeessi
+          </button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main id="top">
+    <!-- Hero Section with Search & Quick Portal Access Strip -->
+    <section class="civic-pattern text-white relative overflow-hidden">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-12 pb-10 sm:pt-16 sm:pb-12 relative z-10">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
+          <!-- Left Hero Copy & Quick Search -->
+          <div class="lg:col-span-7 space-y-6">
+            <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/10 border border-white/15 text-xs sm:text-sm font-medium text-gold-400">
+              <span class="w-2 h-2 rounded-full bg-gold-400 animate-pulse"></span>
+              <span id="heroTag">Magaalaa Guddittii Kibba Oromiyaa • Mootummaa Naannoo Oromiyaa</span>
+            </div>
+
+            <h1 id="heroTitle" class="text-3xl sm:text-5xl lg:text-[3.25rem] font-extrabold tracking-tight leading-[1.12]">
+              Guddina Magaalaa Bulee Horaa fi Tajaajila Si’ataa Hawaasaaf
+            </h1>
+
+            <p id="heroSubtitle" class="text-base sm:text-lg text-civic-100/90 max-w-2xl leading-relaxed">
+              Karra tajaajila dijitaalaa fi odeeffannoo bulchiinsa Magaalaa Bulee Horaa. Hayyama daldalaa, odeeffannoo lafaa, heeyyama ijaarsaa, ragaa hawaasummaa fi kaffaltii gibiraa salphaatti argadhaa.
+            </p>
+
+            <!-- Instant Portal Search Bar -->
+            <form onsubmit="handleSearchSubmit(event)" class="max-w-xl">
+              <label for="portalSearchInput" class="sr-only" id="searchLabel">Tajaajila ykn odeeffannoo barbaadi</label>
+              <div class="flex flex-col sm:flex-row gap-2.5 p-2 rounded-2xl bg-white shadow-xl">
+                <div class="relative flex-1 flex items-center">
+                  <svg class="w-5 h-5 text-slate-400 ml-3 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-4.35-4.35m0 0A7.5 7.5 0 104.5 4.5a7.5 7.5 0 0012.15 12.15z" />
+                  </svg>
+                  <input
+                    id="portalSearchInput"
+                    type="text"
+                    oninput="handleLiveSearch(this.value)"
+                    placeholder="Fkn: hayyama daldalaa, kaadastiraa, gibira, ijaarsa..."
+                    class="w-full px-3 py-2.5 text-sm sm:text-base text-slate-900 placeholder-slate-400 bg-transparent focus:outline-none"
+                  />
+                  <button
+                    type="button"
+                    id="clearSearchBtn"
+                    onclick="clearPortalSearch()"
+                    class="hidden mr-2 p-1 rounded-full text-slate-400 hover:text-slate-700 hover:bg-slate-100"
+                    title="Clear search"
+                  >
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+                    </svg>
+                  </button>
+                </div>
+                <button
+                  type="submit"
+                  id="searchSubmitBtn"
+                  class="px-5 py-2.5 rounded-xl bg-civic-700 hover:bg-civic-800 text-white text-sm font-semibold transition shrink-0"
+                >
+                  Barbaadi
+                </button>
+              </div>
+            </form>
+
+            <!-- Quick Search Tags -->
+            <div class="flex flex-wrap items-center gap-2 text-xs text-civic-200">
+              <span id="popularLabel" class="text-civic-300 font-medium">Barbaadamoo:</span>
+              <button type="button" onclick="quickFilter('license')" class="px-2.5 py-1 rounded-lg bg-white/10 hover:bg-white/20 transition">
+                Hayyama Daldalaa
+              </button>
+              <button type="button" onclick="quickFilter('land')" class="px-2.5 py-1 rounded-lg bg-white/10 hover:bg-white/20 transition">
+                Kaadastiraa &amp; Lafaa
+              </button>
+              <button type="button" onclick="quickFilter('tax')" class="px-2.5 py-1 rounded-lg bg-white/10 hover:bg-white/20 transition">
+                Gibira &amp; Galii
+              </button>
+              <button type="button" onclick="quickFilter('building')" class="px-2.5 py-1 rounded-lg bg-white/10 hover:bg-white/20 transition">
+                Heeyyama Ijaarsaa
+              </button>
+            </div>
+          </div>
+
+          <!-- Right Hero Feature Card: Bule Hora Highland & Civic Snapshot -->
+          <div class="lg:col-span-5">
+            <div class="rounded-3xl bg-white/10 backdrop-blur-md border border-white/15 p-6 sm:p-7 shadow-2xl space-y-5">
+              <div class="flex items-start justify-between gap-3">
+                <div>
+                  <span class="text-xs uppercase tracking-wider font-semibold text-gold-400" id="snapshotLabel">
+                    Haala Magaalichaa
+                  </span>
+                  <h2 id="snapshotTitle" class="text-xl font-bold text-white mt-0.5">
+                    Bulee Horaa • Ol’ka’iinsa ~1,700m
+                  </h2>
+                </div>
+                <span class="px-3 py-1 rounded-full text-xs font-semibold bg-civic-500/30 text-civic-100 border border-civic-400/30">
+                  24/7 E-Portal
+                </span>
+              </div>
+
+              <p id="snapshotDesc" class="text-sm text-civic-100/85 leading-relaxed">
+                Giddugala daldalaa, barnootaa fi omisha buna gaarii Kibba Oromiyaa keessatti argamu kan seenaa guddinaa, aadaa Oromoo fi misooma ariifataa irratti argamu.
+              </p>
+
+              <!-- Key City Metrics Grid -->
+              <div class="grid grid-cols-3 gap-3 pt-1">
+                <div class="rounded-2xl bg-civic-950/60 p-3.5 border border-white/10 text-center">
+                  <div class="text-xl sm:text-2xl font-extrabold text-gold-400">4</div>
+                  <div id="metricSubcities" class="text-[11px] sm:text-xs text-civic-200 mt-0.5">Kutaalee Magaalaa</div>
+                </div>
+                <div class="rounded-2xl bg-civic-950/60 p-3.5 border border-white/10 text-center">
+                  <div class="text-xl sm:text-2xl font-extrabold text-white">5</div>
+                  <div id="metricServices" class="text-[11px] sm:text-xs text-civic-200 mt-0.5">E-Services Ijoo</div>
+                </div>
+                <div class="rounded-2xl bg-civic-950/60 p-3.5 border border-white/10 text-center">
+                  <div class="text-xl sm:text-2xl font-extrabold text-emerald-300">1,700m+</div>
+                  <div id="metricAltitude" class="text-[11px] sm:text-xs text-civic-200 mt-0.5">Ol’ka’iinsa Badda</div>
+                </div>
+              </div>
+
+              <div class="pt-2 flex flex-col sm:flex-row gap-3">
+                <button
+                  type="button"
+                  onclick="openInquiryModal('general')"
+                  id="heroCtaPrimary"
+                  class="flex-1 px-4 py-3 rounded-xl bg-gold-500 hover:bg-gold-400 text-slate-950 font-bold text-sm transition text-center shadow-md"
+                >
+                  Iyyannoo Tajaajilaa Jalqabi
+                </button>
+                <a
+                  href="#administration"
+                  id="heroCtaSecondary"
+                  class="px-4 py-3 rounded-xl bg-white/10 hover:bg-white/20 text-white font-semibold text-sm transition text-center border border-white/15"
+                >
+                  Waajjiraalee Ilaali
+                </a>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Quick Portal Access Strip (mirroring adamacity.gov.et direct actions) -->
+        <div class="mt-10 pt-6 border-t border-white/15">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-3">
+            <span id="quickPortalTitle" class="text-xs font-bold uppercase tracking-wider text-gold-400">
+              TARKAANFII SAFFISAA POORTALII • JIIRAATTOOTAA &amp; INVASTARTOOTAAF
+            </span>
+          </div>
+          <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5 text-xs sm:text-sm font-semibold">
+            <a href="#services" class="px-3.5 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/10 transition text-center" id="qpEService">
+              e-Service
+            </a>
+            <button type="button" onclick="openInquiryModal('general')" class="px-3.5 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/10 transition text-center" id="qpReportIssue">
+              Rakkoo Gabaasi
+            </button>
+            <button type="button" onclick="openInquiryModal('investment')" class="px-3.5 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/10 transition text-center" id="qpInvestment">
+              Invastimantii
+            </button>
+            <a href="#heritage" class="px-3.5 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/10 transition text-center" id="qpCoffee">
+              Buna Baddaa
+            </a>
+            <a href="#administration" class="px-3.5 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/10 transition text-center" id="qpSubunits">
+              Kutaalee Magaalaa
+            </a>
+            <a href="#contact-support" class="px-3.5 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/10 transition text-center" id="qpContact">
+              Quunnamtii
+    <!-- About Bule Hora City, History, Vision / Mission / Mandate & At-a-Glance Snapshot -->
+    <section id="about" class="py-14 sm:py-20 bg-white border-b border-slate-200/80">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-12">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+          <div class="lg:col-span-6 space-y-4">
+            <span class="text-xs font-bold uppercase tracking-wider text-civic-700 bg-civic-100 px-3 py-1 rounded-full" id="aboutBadge">
+              Waa’ee Magaalichaa &amp; Seenaa Ishee
+            </span>
+            <h2 id="aboutHeading" class="text-2xl sm:text-3xl font-extrabold text-slate-900">
+              Seenaa, Bakka Argama fi Guddina Magaalaa Bulee Horaa (Kibba Oromiyaa)
+            </h2>
+            <p id="aboutDesc" class="text-slate-600 text-sm sm:text-base leading-relaxed">
+              Magaalaan Bulee Horaa naannoo Kibba Oromiyaa keessatti argamti. Seenaa ishee keessatti walitti dhufeenya daldala baddaa fi gammoojjii, omisha buna qulqullina olaanaa qabuu, dhaabbilee barnootaa fi tajaajila hawaasaa tiin giddugala guddinaa ta’aa dhufteetti. Daandii guddaa Kibbaa irra kan argamtu yoo taatu, quunnamtii daldalaa fi hawaasummaa naannoo bal’aa walitti hidhuun tajaajila kenniti.
+            </p>
+            <div class="rounded-2xl bg-slate-50 border border-slate-200/90 p-4 text-xs sm:text-sm text-slate-700 space-y-1.5">
+              <div class="font-bold text-civic-900" id="historyHighlightTitle">Seenaa Gabaabaa fi Bakka Argama</div>
+              <p id="historyHighlightDesc" class="leading-relaxed text-slate-600">
+                Bulee Horaan naannoo qilleensa baddaa magariisaa fi rooba gaarii qabu irratti hundeeffamtee, yeroo ammaa akka wiirtuu daldalaa, barnootaa, tajaajila baankii fi bulchiinsa magaalaa Kibba Oromiyaa tajaajilaa jirti.
+              </p>
+            </div>
+          </div>
+
+          <!-- Vision, Mission, Mandate Cards -->
+          <div class="lg:col-span-6 grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <div class="rounded-2xl bg-civic-50/80 border border-civic-200/70 p-5 space-y-2">
+              <div class="text-xs font-extrabold uppercase tracking-wider text-civic-800" id="visionTitle">Mul’ata</div>
+              <p class="text-xs sm:text-sm text-slate-700 leading-relaxed" id="visionDesc">
+                Magaalaa Bulee Horaa tajaajila amanamaa, guddina waloo fi jireenya fooyya’aa jiraattotaaf kennitu gochuu.
+              </p>
+            </div>
+            <div class="rounded-2xl bg-slate-50 border border-slate-200 p-5 space-y-2">
+              <div class="text-xs font-extrabold uppercase tracking-wider text-slate-900" id="missionTitle">Ergama</div>
+              <p class="text-xs sm:text-sm text-slate-700 leading-relaxed" id="missionDesc">
+                Tajaajila bu’uuraa si’ataa, bulchiinsa itti gaafatamummaa qabuu fi misooma bu’uuraalee misoomaatiin jireenya hawaasaa fooyyessuu.
+              </p>
+            </div>
+            <div class="rounded-2xl bg-coffee-50 border border-coffee-100 p-5 space-y-2">
+              <div class="text-xs font-extrabold uppercase tracking-wider text-coffee-900" id="mandateTitle">Aangoo &amp; Hojiirra Oolmaa</div>
+              <p class="text-xs sm:text-sm text-slate-700 leading-relaxed" id="mandateDesc">
+                Guddina magaalaa qajeelchuu, tajaajila hawaasaa deeggaruu fi qulqullina jireenya jiraattota magaalaa guddisuu.
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <!-- City Snapshot / At a Glance -->
+        <div>
+          <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-2 mb-5">
+            <div>
+              <h3 id="glanceHeading" class="text-lg sm:text-xl font-extrabold text-slate-900">
+                Bulee Horaa Ilaalcha Gabaabaan (At a Glance)
+              </h3>
+              <p id="glanceSub" class="text-xs sm:text-sm text-slate-500">
+                Odeeffannoo bu’uuraa waa’ee magaalichaa fi caaseffama bulchiinsaa.
+              </p>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            <div class="rounded-2xl bg-white border border-slate-200 p-5 shadow-card">
+              <div class="text-xs font-semibold text-slate-500 uppercase" id="glance1Label">Bakka Argama</div>
+              <div class="text-xl font-extrabold text-civic-800 mt-1" id="glance1Val">Kibba Oromiyaa</div>
+              <p class="text-xs text-slate-600 mt-1" id="glance1Desc">Naannoo baddaa magariisaa fi rooba gaarii qabu</p>
+            </div>
+            <div class="rounded-2xl bg-white border border-slate-200 p-5 shadow-card">
+              <div class="text-xs font-semibold text-slate-500 uppercase" id="glance2Label">Ol’ka’iinsa</div>
+              <div class="text-xl font-extrabold text-slate-900 mt-1" id="glance2Val">~1,700m</div>
+              <p class="text-xs text-slate-600 mt-1" id="glance2Desc">Giddugala daldalaa fi tajaajila naannoo</p>
+            </div>
+            <div class="rounded-2xl bg-white border border-slate-200 p-5 shadow-card">
+              <div class="text-xs font-semibold text-slate-500 uppercase" id="glance3Label">Caaseffama</div>
+              <div class="text-xl font-extrabold text-civic-800 mt-1" id="glance3Val">Kutaalee 4 &amp; Dameewwan</div>
+              <p class="text-xs text-slate-600 mt-1" id="glance3Desc">Tajaajila hawaasaa fi bulchiinsa magaalichaa</p>
+            </div>
+            <div class="rounded-2xl bg-white border border-slate-200 p-5 shadow-card">
+              <div class="text-xs font-semibold text-slate-500 uppercase" id="glance4Label">Naannoo Bulchiinsaa</div>
+              <div class="text-xl font-extrabold text-coffee-900 mt-1" id="glance4Val">Mootummaa Naannoo Oromiyaa</div>
+              <p class="text-xs text-slate-600 mt-1" id="glance4Desc">Wiirtuu Guddinaa Kibba Oromiyaa</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Quick Municipal E-Service Cards Section -->
+    <section id="services" class="py-14 sm:py-20 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-10">
+        <div>
+          <span class="text-xs font-bold uppercase tracking-wider text-civic-700 bg-civic-100 px-3 py-1 rounded-full" id="servicesBadge">
+            Tajaajila Dijitaalaa Magaalaa
+          </span>
+          <h2 id="servicesHeading" class="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-3">
+            Tajaajiloota Hawaasaa fi Daldalaa Ijoo
+          </h2>
+          <p id="servicesSubheading" class="text-slate-600 mt-1.5 max-w-2xl text-sm sm:text-base">
+            Tajaajila barbaaddan filachuun ulaagaa isaa ilaalaa ykn iyyannoo keessan karaa interneetii saffisaan dhiyeessaa.
+          </p>
+        </div>
+
+        <!-- Category Filter Pills -->
+        <div class="flex flex-wrap gap-2" id="serviceFilterBar">
+          <button
+            type="button"
+            data-filter="all"
+            onclick="filterServices('all')"
+            class="filter-pill px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-civic-700 text-white transition"
+          >
+            Hunda
+          </button>
+          <button
+            type="button"
+            data-filter="business"
+            onclick="filterServices('business')"
+            class="filter-pill px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-white text-slate-700 border border-slate-200 hover:bg-slate-50 transition"
+          >
+            Daldala &amp; Gibira
+          </button>
+          <button
+            type="button"
+            data-filter="property"
+            onclick="filterServices('property')"
+            class="filter-pill px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-white text-slate-700 border border-slate-200 hover:bg-slate-50 transition"
+          >
+            Lafaa &amp; Ijaarsa
+          </button>
+          <button
+            type="button"
+            data-filter="civil"
+            onclick="filterServices('civil')"
+            class="filter-pill px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-white text-slate-700 border border-slate-200 hover:bg-slate-50 transition"
+          >
+            Ragaalee Hawaasaa
+          </button>
+        </div>
+      </div>
+
+      <!-- Cards Container (dynamically rendered + supports search & filter) -->
+      <div id="servicesGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"></div>
+
+      <!-- Empty Search Result State -->
+      <div id="noServicesFound" class="hidden text-center py-12 px-4 rounded-2xl bg-white border border-slate-200 mt-6">
+        <p id="noResultsText" class="text-slate-600 font-medium">
+          Tajaajilli jecha barbaaddaniin walsimu hin argamne.
+        </p>
+        <button
+          type="button"
+          onclick="clearPortalSearch()"
+          id="resetSearchBtn"
+          class="mt-3 px-4 py-2 rounded-xl bg-civic-700 text-white text-sm font-semibold hover:bg-civic-800 transition"
+        >
+          Cuunfaa Deebisi
+        </button>
+      </div>
+    </section>
+
+    <!-- News & Announcements Section -->
+    <section id="announcements" class="py-14 sm:py-20 bg-white border-y border-slate-200/80">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-8">
+          <div>
+            <span class="text-xs font-bold uppercase tracking-wider text-coffee-700 bg-coffee-100 px-3 py-1 rounded-full" id="newsBadge">
+              Odeeffannoo Waqtaawaa
+            </span>
+            <h2 id="newsHeading" class="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-3">
+              Oduu, Caalbaasii fi Beksiisota Magaalichaa
+            </h2>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2">
+            <!-- News Category Tabs (mirroring adamacity.gov.et) -->
+            <div class="flex flex-wrap gap-1.5" id="newsFilterBar">
+              <button type="button" data-news-filter="all" onclick="filterNews('all')" class="news-pill px-3 py-1.5 rounded-xl text-xs font-semibold bg-civic-700 text-white transition">
+                Hunda
+              </button>
+              <button type="button" data-news-filter="announcement" onclick="filterNews('announcement')" class="news-pill px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">
+                Beksiisa
+              </button>
+              <button type="button" data-news-filter="infrastructure" onclick="filterNews('infrastructure')" class="news-pill px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">
+                Misooma
+              </button>
+              <button type="button" data-news-filter="investment" onclick="filterNews('investment')" class="news-pill px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">
+                Invastimantii
+              </button>
+            </div>
+
+            <button
+              type="button"
+              onclick="openInquiryModal('announcement')"
+              id="subscribeUpdatesBtn"
+              class="px-4 py-2 rounded-xl border border-civic-700 text-civic-700 hover:bg-civic-50 text-xs sm:text-sm font-semibold transition"
+            >
+              Beeksisa Gaafadhu
+            </button>
+          </div>
+        </div>
+
+        <div id="newsGrid" class="grid grid-cols-1 md:grid-cols-3 gap-6"></div>
+      </div>
+    </section>
+
+    <!-- City Administration & Sub-City / Sector Overview -->
+    <section id="administration" class="py-14 sm:py-20 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
+        <!-- Left Column: Mayor's / Administration Message & Core Sectors -->
+        <div class="lg:col-span-5 space-y-6">
+          <div>
+            <span class="text-xs font-bold uppercase tracking-wider text-civic-700 bg-civic-100 px-3 py-1 rounded-full" id="adminBadge">
+              Caaseffama Bulchiinsaa
+            </span>
+            <h2 id="adminHeading" class="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-3">
+              Bulchiinsa Magaalaa Bulee Horaa fi Kutaalee
+            </h2>
+            <p id="adminDesc" class="text-slate-600 mt-2 text-sm sm:text-base leading-relaxed">
+              Bulchiinsi Magaalaa Bulee Horaa tajaajila qulqullina qabu, bulchiinsa gaarii, misooma bu’uuraalee misoomaa fi nageenya hawaasaa mirkaneessuuf hojjeta.
+            </p>
+          </div>
+
+          <!-- Municipal Office Hours & Location Card -->
+          <div class="rounded-2xl bg-white p-6 border border-slate-200 shadow-card space-y-4">
+            <h3 id="officeCardTitle" class="font-bold text-slate-900 text-base flex items-center gap-2">
+              <span class="w-2.5 h-2.5 rounded-full bg-civic-600"></span>
+              <span>Sa’aatii Hojii fi Teessoo Waajjiraa</span>
+            </h3>
+            <div class="space-y-2.5 text-sm text-slate-600">
+              <div class="flex justify-between gap-4 border-b border-slate-100 pb-2">
+                <span id="hoursWeekdayLabel" class="font-medium text-slate-700">Wiixata – Jimaata</span>
+                <span class="font-semibold text-civic-800">2:30 – 11:30 (8:30 AM – 5:30 PM)</span>
+              </div>
+              <div class="flex justify-between gap-4 border-b border-slate-100 pb-2">
+                <span id="hoursSaturdayLabel" class="font-medium text-slate-700">Sanbata Xiqqaa</span>
+                <span id="hoursSaturdayVal" class="text-slate-600">Tajaajila Galmee &amp; Iyyannoo</span>
+              </div>
+              <div class="flex justify-between gap-4">
+                <span id="locationLabel" class="font-medium text-slate-700">Bakka Argama</span>
+                <span id="locationVal" class="text-right text-slate-600">Magaalaa Bulee Horaa, Kibba Oromiyaa</span>
+              </div>
+            </div>
+            <button
+              type="button"
+              onclick="openInquiryModal('appointment')"
+              id="bookVisitBtn"
+              class="w-full py-2.5 px-4 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-sm font-semibold transition"
+            >
+              Beellama Waajjiraa Qabadhu
+            </button>
+          </div>
+        </div>
+
+        <!-- Right Column: Sub-Cities / Sectors & Key Municipal Departments -->
+        <div class="lg:col-span-7 space-y-6">
+          <div>
+            <h3 id="subcitiesTitle" class="text-lg font-bold text-slate-900 mb-3">
+              Kutaalee Magaalaa &amp; Gandoota Tajaajilaa
+            </h3>
+            <div id="subcitiesGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-4"></div>
+          </div>
+
+          <div>
+            <h3 id="sectorsTitle" class="text-lg font-bold text-slate-900 mb-3">
+              Dameewwan Hojii Bulchiinsaa Ijoo
+            </h3>
+            <div id="sectorsGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-4"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Bule Hora Highland & Coffee Heritage Showcase -->
+    <section id="heritage" class="py-14 sm:py-20 bg-coffee-50 border-t border-coffee-100">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="rounded-3xl bg-white border border-coffee-100 shadow-civic overflow-hidden">
+          <div class="grid grid-cols-1 lg:grid-cols-12">
+            <div class="lg:col-span-7 p-7 sm:p-10 lg:p-12 space-y-5">
+              <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-coffee-100 text-coffee-700" id="heritageBadge">
+                Kibba Oromiyaa &amp; Hambaa Buna
+              </span>
+              <h2 id="heritageHeading" class="text-2xl sm:text-3xl font-extrabold text-slate-900">
+                Seenaa, Qabeenya Uumamaa, Buna Oromiyaa fi Aadaa Keessummaa Bulee Horaa
+              </h2>
+              <p id="heritageDesc" class="text-slate-600 text-sm sm:text-base leading-relaxed">
+                Magaalaan Bulee Horaa Kibba Oromiyaa keessatti naannoo baddaa magariisaa fi rooba gaarii qabu irratti argamti. Seenaa daldalaa fi hawaasummaa ishee keessatti omisha buna addunyaa irratti beekamuun, aadaa Gadaa fi sirna hawaasummaa Oromoo, akkasumas guddina invastimantii fi daldala naannawaa tiin beekamti.
+              </p>
+
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-2">
+                <div class="p-4 rounded-2xl bg-coffee-50/80 border border-coffee-100">
+                  <div class="font-bold text-coffee-900 text-sm" id="pillar1Title">Buna Baddaa</div>
+                  <p class="text-xs text-slate-600 mt-1" id="pillar1Desc">
+                    Omisha buna qulqullina olaanaa qabuu fi gabaa daldalaa naannoo.
+                  </p>
+                </div>
+                <div class="p-4 rounded-2xl bg-civic-50 border border-civic-100">
+                  <div class="font-bold text-civic-900 text-sm" id="pillar2Title">Misooma Magaalaa</div>
+                  <p class="text-xs text-slate-600 mt-1" id="pillar2Desc">
+                    Daandii, bishaan, ifa, pilaanii lafaa fi carraa hojii dargaggootaa.
+                  </p>
+                </div>
+                <div class="p-4 rounded-2xl bg-gold-100/70 border border-gold-400/30">
+                  <div class="font-bold text-slate-900 text-sm" id="pillar3Title">Aadaa fi Nagaa</div>
+                  <p class="text-xs text-slate-600 mt-1" id="pillar3Desc">
+                    Waliin jireenya nagaa qabeessaa, duudhaa Oromoo fi simannaa keessummaa.
+                  </p>
+                </div>
+              </div>
+            </div>
+
+            <!-- Decorative Highland & Coffee Visual Panel (Pure SVG + CSS) -->
+            <div class="lg:col-span-5 bg-gradient-to-br from-coffee-900 via-coffee-700 to-civic-900 text-white p-7 sm:p-10 flex flex-col justify-between relative overflow-hidden">
+              <svg class="w-full h-44 text-white/90" viewBox="0 0 400 180" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                <!-- Highland hills & sun -->
+                <circle cx="315" cy="46" r="24" fill="#eab338" fill-opacity="0.9" />
+                <path d="M0 135C70 90 135 95 210 128C275 155 335 110 400 88V180H0V135Z" fill="#165b4a" fill-opacity="0.75" />
+                <path d="M0 152C95 118 175 145 260 124C315 110 360 128 400 136V180H0V152Z" fill="#0b2f26" />
+                <!-- Stylized coffee cherries / leaves -->
+                <ellipse cx="95" cy="72" rx="14" ry="8" transform="rotate(-24 95 72)" fill="#4ade80" fill-opacity="0.75" />
+                <ellipse cx="122" cy="66" rx="14" ry="8" transform="rotate(20 122 66)" fill="#22c55e" fill-opacity="0.75" />
+                <circle cx="106" cy="84" r="7" fill="#ef4444" />
+                <circle cx="120" cy="86" r="7" fill="#dc2626" />
+              </svg>
+
+              <div class="space-y-3 relative z-10">
+                <p id="heritageQuote" class="text-sm sm:text-base italic text-coffee-100 leading-relaxed">
+                  “Magaalaa qulqulluu, misoomtuu fi hunda hirmaachiftu ijaaruun itti gaafatamummaa waloo keenyaati.”
+                </p>
+                <div class="flex items-center justify-between pt-2 border-t border-white/15">
+                  <span id="heritageFooterTag" class="text-xs font-semibold text-gold-400">
+                    Bule Hora • Southern Oromia
+                  </span>
+                  <button
+                    type="button"
+                    onclick="openInquiryModal('investment')"
+                    id="investBtn"
+                    class="px-3.5 py-2 rounded-xl bg-white text-slate-900 hover:bg-gold-100 text-xs font-bold transition"
+                  >
+                    Invastimantii Gaafadhu
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Contact & Citizen Feedback Section (mirroring adamacity.gov.et Contact & Citizen Feedback) -->
+    <section id="contact-support" class="py-14 sm:py-20 bg-white border-t border-slate-200/80">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+          <div class="lg:col-span-5 space-y-4">
+            <span class="text-xs font-bold uppercase tracking-wider text-civic-700 bg-civic-100 px-3 py-1 rounded-full" id="contactBadge">
+              Quunnamtii &amp; Deeggarsa
+            </span>
+            <h2 id="contactHeading" class="text-2xl sm:text-3xl font-extrabold text-slate-900">
+              Bulchiinsa Magaalaa Bulee Horaa Quunnamaa
+            </h2>
+            <p id="contactDesc" class="text-slate-600 text-sm sm:text-base leading-relaxed">
+              Gaaffii, yaada hawaasummaa ykn odeeffannoo tajaajilaa yoo qabaattan karaa teessoo armaan gadii ykn unkaa yaadaa nuuf ergaa.
+            </p>
+
+            <div class="rounded-2xl bg-slate-50 border border-slate-200 p-5 space-y-3 text-sm">
+              <div>
+                <div class="text-xs font-bold uppercase text-slate-500" id="hallAddressLabel">Teessoo Waajjira Guddicha</div>
+                <div class="font-semibold text-slate-900 mt-0.5" id="hallAddressVal">Wiirtuu Bulchiinsa Magaalaa Bulee Horaa, Kibba Oromiyaa</div>
+              </div>
+              <div>
+                <div class="text-xs font-bold uppercase text-slate-500" id="generalInquiriesLabel">Gaaffii Waliigalaa</div>
+                <div class="font-semibold text-civic-800 mt-0.5">info@bulehoracity.gov.et • +251 46 443 0120 • 9141</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="lg:col-span-7 rounded-2xl bg-slate-50 border border-slate-200 p-6 sm:p-8 shadow-card">
+<!-- ... existing ... -->
+        <!-- Brand Summary -->
+        <div class="lg:col-span-4 space-y-4">
+          <div class="flex items-center gap-3">
+            <!-- Oromia Regional Government Inspired Emblem in Footer -->
+            <div class="w-11 h-11 rounded-xl bg-civic-800 border border-gold-400/50 flex items-center justify-center shrink-0">
+              <svg class="w-7 h-7" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                <circle cx="20" cy="20" r="17" fill="#0b2f26" stroke="#eab338" stroke-width="2" />
+                <path d="M12 24C13.5 17.5 16.5 14 20 14C23.5 14 26.5 17.5 28 24" stroke="#eab338" stroke-width="2.2" stroke-linecap="round" />
+                <path d="M10 26.5C13.5 23.5 16.8 22.5 20 22.5C23.2 22.5 26.5 23.5 30 26.5" stroke="#ffffff" stroke-width="1.8" stroke-linecap="round" />
+                <circle cx="20" cy="11.5" r="2.2" fill="#eab338" />
+              </svg>
+            </div>
+            <div>
+              <div id="footerBrandName" class="font-bold text-white text-base">
+                Bulchiinsa Magaalaa Bulee Horaa
+              </div>
+              <div id="footerRegion" class="text-xs text-civic-300">
+                Kibba Oromiyaa • Mootummaa Naannoo Oromiyaa, Itoophiyaa
+              </div>
+            </div>
+          </div>
+          <p id="footerAbout" class="text-sm text-civic-200/80 leading-relaxed max-w-md">
+            Poortaliin odeeffannoo fi tajaajila hawaasaa Bulchiinsa Magaalaa Bulee Horaa (Kibba Oromiyaa). Fuula kana qindeessuun (Static Hosting / GitHub Pages) salphaatti maxxansuu dandeessu.
+          </p>
+        </div>
+
+        <!-- Column 1: Government -->
+        <div class="lg:col-span-2 space-y-3">
+          <h4 id="footerColGov" class="text-sm font-bold uppercase tracking-wider text-gold-400">
+            Bulchiinsa
+          </h4>
+          <ul class="space-y-2 text-sm text-civic-200">
+            <li><a href="#about" class="hover:text-white transition" id="fGovAbout">Waa’ee Magaalichaa</a></li>
+            <li><a href="#administration" class="hover:text-white transition" id="fGovAdmin">Bulchiinsa &amp; Kutaalee</a></li>
+            <li><a href="#announcements" class="hover:text-white transition" id="fGovNews">Oduu &amp; Beksiisota</a></li>
+          </ul>
+        </div>
+
+        <!-- Column 2: Services -->
+        <div class="lg:col-span-3 space-y-3">
+          <h4 id="footerColServices" class="text-sm font-bold uppercase tracking-wider text-gold-400">
+            Tajaajila
+          </h4>
+          <ul class="space-y-2 text-sm text-civic-200">
+            <li><a href="#services" class="hover:text-white transition" id="fSrvAll">Tajaajila Hawaasaa</a></li>
+            <li><button type="button" onclick="openInquiryModal('general')" class="hover:text-white transition text-left" id="fSrvReport">Rakkoo Gabaasi</button></li>
+            <li><button type="button" onclick="openInquiryModal('civil')" class="hover:text-white transition text-left" id="fSrvCivil">Ragaa Hawaasummaa</button></li>
+          </ul>
+        </div>
+
+        <!-- Column 3: Investment & Culture / Contact -->
+        <div class="lg:col-span-3 space-y-3">
+          <h4 id="footerContactTitle" class="text-sm font-bold uppercase tracking-wider text-gold-400">
+            Invastimantii &amp; Quunnamtii
+          </h4>
+          <ul class="space-y-2 text-sm text-civic-200">
+            <li><a href="#heritage" class="hover:text-white transition" id="fLinkHeritage">Aadaa &amp; Buna</a></li>
+            <li class="text-xs text-civic-300" id="fAddr">Wiirtuu Bulchiinsa Magaalaa Bulee Horaa, Kibba Oromiyaa</li>
+            <li class="text-xs text-civic-300">info@bulehoracity.gov.et • +251 46 443 0120</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="pt-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-civic-300">
+        <p id="copyrightText">
+          © <span id="currentYear">2026</span> Bulchiinsa Magaalaa Bulee Horaa. Mirgi Hundi Eegamaadha.
+        </p>
+        <p id="staticReadyNote" class="text-civic-400">
+          Static HTML Portal • Ready for GitHub Pages &amp; Web Hosting
+        </p>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Interactive Service Detail Modal -->
+  <div
+    id="serviceModal"
+    class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-950/60 backdrop-blur-xs"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="serviceModalTitle"
+  >
+    <div class="bg-white rounded-3xl max-w-lg w-full p-6 sm:p-7 shadow-2xl border border-slate-100 space-y-5 animate-fade-in max-h-[90vh] overflow-y-auto">
+      <div class="flex items-start justify-between gap-4">
+        <div>
+          <span id="serviceModalCategory" class="text-xs font-bold uppercase tracking-wider px-2.5 py-1 rounded-full bg-civic-100 text-civic-700">
+            Tajaajila
+          </span>
+          <h3 id="serviceModalTitle" class="text-xl font-extrabold text-slate-900 mt-2"></h3>
+        </div>
+        <button
+          type="button"
+          onclick="closeServiceModal()"
+          class="p-2 rounded-xl text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition"
+          aria-label="Close modal"
+        >
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <p id="serviceModalDesc" class="text-sm text-slate-600 leading-relaxed"></p>
+
+      <div class="rounded-2xl bg-slate-50 border border-slate-200/80 p-4 space-y-2.5">
+        <div id="serviceModalReqLabel" class="text-xs font-bold uppercase tracking-wider text-slate-500">
+          Ulaagaalee &amp; Sanadoota Barbaachisan
+        </div>
+        <ul id="serviceModalChecklist" class="space-y-1.5 text-sm text-slate-700 list-disc list-inside"></ul>
+      </div>
+
+      <div class="flex items-center justify-between text-xs text-slate-500 bg-civic-50/70 px-4 py-2.5 rounded-xl">
+        <span id="serviceModalTurnaroundLabel" class="font-semibold text-civic-800">Yeroo Giddugaleessaa:</span>
+        <span id="serviceModalTurnaround" class="font-bold text-civic-900"></span>
+      </div>
+
+      <div class="flex flex-col sm:flex-row gap-3 pt-1">
+        <button
+          type="button"
+          id="serviceModalApplyBtn"
+          class="flex-1 py-3 px-4 rounded-xl bg-civic-700 hover:bg-civic-800 text-white text-sm font-bold transition text-center"
+        >
+          Iyyannoo Tajaajila Kanaa Dhiyeessi
+        </button>
+        <button
+          type="button"
+          onclick="closeServiceModal()"
+          id="serviceModalCloseBtn"
+          class="py-3 px-4 rounded-xl border border-slate-200 text-slate-700 hover:bg-slate-50 text-sm font-semibold transition"
+        >
+          Cufi
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Interactive Service Request / Inquiry Modal -->
+  <div
+    id="inquiryModal"
+    class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-950/60 backdrop-blur-xs"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="inquiryModalTitle"
+  >
+    <div class="bg-white rounded-3xl max-w-xl w-full p-6 sm:p-7 shadow-2xl border border-slate-100 space-y-5 animate-fade-in max-h-[90vh] overflow-y-auto">
+      <div class="flex items-start justify-between gap-4">
+        <div>
+          <span class="text-xs font-bold uppercase tracking-wider px-2.5 py-1 rounded-full bg-gold-100 text-coffee-900" id="inquiryBadge">
+            E-Service / Gaaffii
+          </span>
+          <h3 id="inquiryModalTitle" class="text-xl font-extrabold text-slate-900 mt-2">
+            Iyyannoo Tajaajilaa ykn Gaaffii Dhiyeessi
+          </h3>
+        </div>
+        <button
+          type="button"
+          onclick="closeInquiryModal()"
+          class="p-2 rounded-xl text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition"
+          aria-label="Close inquiry modal"
+        >
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <form id="inquiryForm" onsubmit="submitInquiryForm(event)" class="space-y-4">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label for="applicantName" id="labelName" class="block text-xs font-bold text-slate-700 mb-1">
+              Maqaa Guutuu *
+            </label>
+            <input
+              id="applicantName"
+              type="text"
+              required
+              placeholder="Fkn: Caalaa Guddataa"
+              class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-civic-600"
+            />
+          </div>
+          <div>
+            <label for="applicantPhone" id="labelPhone" class="block text-xs font-bold text-slate-700 mb-1">
+              Lakkoofsa Bilbilaa *
+            </label>
+            <input
+              id="applicantPhone"
+              type="tel"
+              required
+              placeholder="+251 9..."
+              class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-civic-600"
+            />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label for="serviceTopic" id="labelTopic" class="block text-xs font-bold text-slate-700 mb-1">
+              Gosa Tajaajilaa / Mata Duree
+            </label>
+            <select
+              id="serviceTopic"
+              class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-civic-600"
+            >
+              <option value="license">Hayyama Daldalaa (Business License)</option>
+              <option value="land">Kaadastiraa fi Odeeffannoo Lafaa (Land &amp; Cadastre)</option>
+              <option value="building">Heeyyama Ijaarsaa (Building Permit)</option>
+              <option value="civil">Ragaa Hawaasummaa (Civil &amp; Community Certificate)</option>
+              <option value="tax">Gibira fi Kaffaltii Galii (Tax &amp; Revenue)</option>
+              <option value="investment">Invastimantii Bulee Horaa (Investment)</option>
+              <option value="appointment">Beellama Waajjiraa (Office Appointment)</option>
+              <option value="general">Gaaffii Waliigalaa (General Inquiry)</option>
+            </select>
+          </div>
+
+          <div>
+            <label for="subcitySelect" id="labelSubcity" class="block text-xs font-bold text-slate-700 mb-1">
+              Kutaa Magaalaa
+            </label>
+            <select
+              id="subcitySelect"
+              class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-civic-600"
+            >
+              <option value="Central">Kutaa Giddugaleessaa (Bule Hora Center)</option>
+              <option value="Highland">Kutaa Baddaa / Ol’aanaa</option>
+              <option value="WestGate">Kutaa Dhihaa / Gabaa</option>
+              <option value="EastGrowth">Kutaa Bahaa / Misoomaa</option>
+            </select>
+          </div>
+        </div>
+
+        <div>
+          <label for="inquiryMessage" id="labelMessage" class="block text-xs font-bold text-slate-700 mb-1">
+            Ibsa Iyyannoo ykn Gaaffii *
+          </label>
+          <textarea
+            id="inquiryMessage"
+            rows="3"
+            required
+            placeholder="Ibsa gabaabaa waa’ee tajaajila barbaaddanii barreessaa..."
+            class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-civic-600"
+          ></textarea>
+        </div>
+
+        <div class="flex flex-col sm:flex-row gap-3 pt-2">
+          <button
+            type="submit"
+            id="submitInquiryBtn"
+            class="flex-1 py-3 px-4 rounded-xl bg-civic-700 hover:bg-civic-800 text-white text-sm font-bold transition shadow-sm"
+          >
+            Iyyannoo Ergi
+          </button>
+          <button
+            type="button"
+            onclick="closeInquiryModal()"
+            id="cancelInquiryBtn"
+            class="py-3 px-4 rounded-xl border border-slate-200 text-slate-700 hover:bg-slate-50 text-sm font-semibold transition"
+          >
+            Dhiisi
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Application Logic & Multilingual Content (Afaan Oromo default, English, Amharic) -->
+  <script>
+    // Current active language ('om' | 'en' | 'am')
+    let currentLang = 'om';
+    let activeCategoryFilter = 'all';
+    let activeNewsFilter = 'all';
+    let currentSearchQuery = '';
+
+    // Portal Dictionary for Afaan Oromo (default), English, and Amharic
+    const i18n = {
+      om: {
+        topBadge: 'BEKSIISA',
+        topAnnouncement: 'Magaalaa Bulee Horaa (Kibba Oromiyaa) — Tajaajilli E-Services fi Galmeen Gibiraa Baniidha.',
+        brandTitle: 'Magaalaa Bulee Horaa',
+        brandSubtitle: 'Bulchiinsa Magaalaa & Tajaajila Hawaasaa',
+        navWelcome: 'Simannaa',
+        navAbout: 'Waa’ee & Seenaa',
+        navServices: 'Tajaajila',
+        navNews: 'Oduu & Beksiisa',
+        navAdmin: 'Bulchiinsa',
+        navContact: 'Quunnamtii',
+        navRequestBtn: 'Gaaffii Dhiyeessi',
+        heroTag: 'Magaalaa Guddittii Kibba Oromiyaa • Mootummaa Naannoo Oromiyaa',
+        heroTitle: 'Guddina Magaalaa Bulee Horaa fi Tajaajila Si’ataa Hawaasaaf',
+        heroSubtitle: 'Karra tajaajila dijitaalaa fi odeeffannoo bulchiinsa Magaalaa Bulee Horaa (Kibba Oromiyaa). Hayyama daldalaa, odeeffannoo lafaa, heeyyama ijaarsaa, ragaa hawaasummaa fi kaffaltii gibiraa salphaatti argadhaa.',
+        searchPlaceholder: 'Fkn: hayyama daldalaa, kaadastiraa, gibira, ijaarsa...',
+        searchSubmitBtn: 'Barbaadi',
+        popularLabel: 'Barbaadamoo:',
+        snapshotLabel: 'Haala Magaalichaa',
+        snapshotTitle: 'Bulee Horaa • Kibba Oromiyaa',
+        snapshotDesc: 'Giddugala daldalaa, barnootaa fi omisha buna gaarii Kibba Oromiyaa keessatti argamu kan seenaa guddinaa, aadaa Oromoo fi misooma ariifataa irratti argamu.',
+        metricSubcities: 'Kutaalee Magaalaa',
+        metricServices: 'E-Services Ijoo',
+        metricAltitude: 'Ol’ka’iinsa Badda',
+        heroCtaPrimary: 'Iyyannoo Tajaajilaa Jalqabi',
+        heroCtaSecondary: 'Waajjiraalee Ilaali',
+        quickPortalTitle: 'TARKAANFII SAFFISAA POORTALII • JIRAATTOOTAA & INVASTARTOOTAAF',
+        qpEService: 'e-Service',
+        qpReportIssue: 'Rakkoo Gabaasi',
+        qpInvestment: 'Invastimantii',
+        qpCoffee: 'Buna Baddaa',
+        qpSubunits: 'Kutaalee Magaalaa',
+        qpContact: 'Quunnamtii',
+        aboutBadge: 'Waa’ee Magaalichaa & Seenaa Ishee',
+        aboutHeading: 'Seenaa, Bakka Argama fi Guddina Magaalaa Bulee Horaa (Kibba Oromiyaa)',
+        aboutDesc: 'Magaalaan Bulee Horaa naannoo Kibba Oromiyaa keessatti argamti. Seenaa ishee keessatti walitti dhufeenya daldala baddaa fi gammoojjii, omisha buna qulqullina olaanaa qabuu, dhaabbilee barnootaa fi tajaajila hawaasaa tiin giddugala guddinaa ta’aa dhufteetti.',
+        historyHighlightTitle: 'Seenaa Gabaabaa fi Bakka Argama',
+        historyHighlightDesc: 'Bulee Horaan naannoo qilleensa baddaa magariisaa fi rooba gaarii qabu irratti hundeeffamtee, yeroo ammaa akka wiirtuu daldalaa, barnootaa, tajaajila baankii fi bulchiinsa magaalaa Kibba Oromiyaa tajaajilaa jirti.',
+        visionTitle: 'Mul’ata',
+        visionDesc: 'Magaalaa Bulee Horaa tajaajila amanamaa, guddina waloo fi jireenya fooyya’aa jiraattotaaf kennitu gochuu.',
+        missionTitle: 'Ergama',
+        missionDesc: 'Tajaajila bu’uuraa si’ataa, bulchiinsa itti gaafatamummaa qabuu fi misooma bu’uuraalee misoomaatiin jireenya hawaasaa fooyyessuu.',
+        mandateTitle: 'Aangoo & Hojiirra Oolmaa',
+        mandateDesc: 'Guddina magaalaa qajeelchuu, tajaajila hawaasaa deeggaruu fi qulqullina jireenya jiraattota magaalaa guddisuu.',
+        glanceHeading: 'Bulee Horaa Ilaalcha Gabaabaan (At a Glance)',
+        glanceSub: 'Odeeffannoo bu’uuraa waa’ee magaalichaa, seenaa fi caaseffama bulchiinsaa.',
+        glance1Label: 'Bakka Argama',
+        glance1Val: 'Kibba Oromiyaa',
+        glance1Desc: 'Naannoo baddaa magariisaa fi rooba gaarii qabu',
+        glance2Label: 'Ol’ka’iinsa',
+        glance2Val: '~1,700m',
+        glance2Desc: 'Giddugala daldalaa fi tajaajila naannoo',
+        glance3Label: 'Caaseffama',
+        glance3Val: 'Kutaalee 4 & Dameewwan',
+        glance3Desc: 'Tajaajila hawaasaa fi bulchiinsa magaalichaa',
+        glance4Label: 'Naannoo Bulchiinsaa',
+        glance4Val: 'Mootummaa Naannoo Oromiyaa',
+        glance4Desc: 'Wiirtuu Guddinaa Kibba Oromiyaa',
+        servicesBadge: 'Tajaajila Dijitaalaa Magaalaa',
+        servicesHeading: 'Tajaajiloota Hawaasaa fi Daldalaa Ijoo',
+        servicesSubheading: 'Tajaajila barbaaddan filachuun ulaagaa isaa ilaalaa ykn iyyannoo keessan karaa interneetii saffisaan dhiyeessaa.',
+        filterAll: 'Hunda',
+        filterBusiness: 'Daldala & Gibira',
+        filterProperty: 'Lafaa & Ijaarsa',
+        filterCivil: 'Ragaalee Hawaasaa',
+        noResultsText: 'Tajaajilli jecha barbaaddaniin walsimu hin argamne.',
+        resetSearchBtn: 'Cuunfaa Deebisi',
+        newsBadge: 'Odeeffannoo Waqtaawaa',
+        newsHeading: 'Oduu, Caalbaasii fi Beksiisota Magaalichaa',
+        newsFilterAll: 'Hunda',
+        newsFilterAnnouncement: 'Beksiisa',
+        newsFilterInfrastructure: 'Misooma',
+        newsFilterInvestment: 'Invastimantii',
+        subscribeUpdatesBtn: 'Beeksisa Gaafadhu',
+        adminBadge: 'Caaseffama Bulchiinsaa',
+        adminHeading: 'Bulchiinsa Magaalaa Bulee Horaa fi Kutaalee',
+        adminDesc: 'Bulchiinsi Magaalaa Bulee Horaa (Kibba Oromiyaa) tajaajila qulqullina qabu, bulchiinsa gaarii, misooma bu’uuraalee misoomaa fi nageenya hawaasaa mirkaneessuuf hojjeta.',
+        officeCardTitle: 'Sa’aatii Hojii fi Teessoo Waajjiraa',
+        hoursWeekdayLabel: 'Wiixata – Jimaata',
+        hoursSaturdayLabel: 'Sanbata Xiqqaa',
+        hoursSaturdayVal: 'Tajaajila Galmee & Iyyannoo',
+        locationLabel: 'Bakka Argama',
+        locationVal: 'Magaalaa Bulee Horaa, Kibba Oromiyaa',
+        bookVisitBtn: 'Beellama Waajjiraa Qabadhu',
+        subcitiesTitle: 'Kutaalee Magaalaa & Gandoota Tajaajilaa',
+        sectorsTitle: 'Dameewwan Hojii Bulchiinsaa Ijoo',
+        heritageBadge: 'Kibba Oromiyaa & Hambaa Buna',
+        heritageHeading: 'Seenaa, Qabeenya Uumamaa, Buna Oromiyaa fi Aadaa Keessummaa Bulee Horaa',
+        heritageDesc: 'Magaalaan Bulee Horaa Kibba Oromiyaa keessatti naannoo baddaa magariisaa fi rooba gaarii qabu irratti argamti. Seenaa daldalaa fi hawaasummaa ishee keessatti omisha buna addunyaa irratti beekamuun, aadaa Gadaa fi sirna hawaasummaa Oromoo, akkasumas guddina invastimantii fi daldala naannawaa tiin beekamti.',
+        pillar1Title: 'Buna Baddaa',
+        pillar1Desc: 'Omisha buna qulqullina olaanaa qabuu fi gabaa daldalaa naannoo.',
+        pillar2Title: 'Misooma Magaalaa',
+        pillar2Desc: 'Daandii, bishaan, ifa, pilaanii lafaa fi carraa hojii dargaggootaa.',
+        pillar3Title: 'Aadaa fi Nagaa',
+        pillar3Desc: 'Waliin jireenya nagaa qabeessaa, duudhaa Oromoo fi simannaa keessummaa.',
+        heritageQuote: '“Magaalaa qulqulluu, misoomtuu fi hunda hirmaachiftu ijaaruun itti gaafatamummaa waloo keenyaati.”',
+        heritageFooterTag: 'Bule Hora • Southern Oromia',
+        investBtn: 'Invastimantii Gaafadhu',
+        contactBadge: 'Quunnamtii & Deeggarsa',
+        contactHeading: 'Bulchiinsa Magaalaa Bulee Horaa Quunnamaa',
+        contactDesc: 'Gaaffii, yaada hawaasummaa ykn odeeffannoo tajaajilaa yoo qabaattan karaa teessoo armaan gadii ykn unkaa yaadaa nuuf ergaa.',
+        hallAddressLabel: 'Teessoo Waajjira Guddicha',
+        hallAddressVal: 'Wiirtuu Bulchiinsa Magaalaa Bulee Horaa, Kibba Oromiyaa',
+        generalInquiriesLabel: 'Gaaffii Waliigalaa',
+        feedbackFormTitle: 'Yaada Hawaasaa / Feedback Dhiyeessi',
+        fbLabelName: 'Maqaa Guutuu *',
+        fbLabelContact: 'Bilbila ykn Iimeelii *',
+        fbLabelMsg: 'Ergaa / Yaada *',
+        fbSubmitBtn: 'Yaada Ergi',
+        footerBrandName: 'Bulchiinsa Magaalaa Bulee Horaa',
+        footerRegion: 'Kibba Oromiyaa • Mootummaa Naannoo Oromiyaa, Itoophiyaa',
+        footerAbout: 'Poortaliin odeeffannoo fi tajaajila hawaasaa Bulchiinsa Magaalaa Bulee Horaa (Kibba Oromiyaa). Fuula kana qindeessuun (Static Hosting / GitHub Pages) salphaatti maxxansuu dandeessu.',
+        footerColGov: 'Bulchiinsa',
+        fGovAbout: 'Waa’ee & Seenaa',
+        fGovAdmin: 'Bulchiinsa & Kutaalee',
+        fGovNews: 'Oduu & Beksiisota',
+        footerColServices: 'Tajaajila',
+        fSrvAll: 'Tajaajila Hawaasaa',
+        fSrvReport: 'Rakkoo Gabaasi',
+        fSrvCivil: 'Ragaa Hawaasummaa',
+        fLinkHeritage: 'Aadaa & Buna',
+        footerContactTitle: 'Invastimantii & Quunnamtii',
+        fAddr: 'Wiirtuu Bulchiinsa Magaalaa Bulee Horaa, Kibba Oromiyaa',
+        copyrightText: 'Bulchiinsa Magaalaa Bulee Horaa. Mirgi Hundi Eegamaadha.',
+        staticReadyNote: 'Static HTML Portal • Ready for GitHub Pages & Web Hosting',
+        modalReqLabel: 'Ulaagaalee & Sanadoota Barbaachisan',
+        modalTurnaroundLabel: 'Yeroo Giddugaleessaa:',
+        modalApplyBtn: 'Iyyannoo Tajaajila Kanaa Dhiyeessi',
+        modalCloseBtn: 'Cufi',
+        cardDetailsBtn: 'Ulaagaa Ilaali',
+        cardApplyBtn: 'Iyyadhu',
+        inquiryBadge: 'E-Service / Gaaffii',
+        inquiryModalTitle: 'Iyyannoo Tajaajilaa ykn Gaaffii Dhiyeessi',
+        labelName: 'Maqaa Guutuu *',
+        labelPhone: 'Lakkoofsa Bilbilaa *',
+        labelTopic: 'Gosa Tajaajilaa / Mata Duree',
+        labelSubcity: 'Kutaa Magaalaa',
+        labelMessage: 'Ibsa Iyyannoo ykn Gaaffii *',
+        submitInquiryBtn: 'Iyyannoo Ergi',
+        cancelInquiryBtn: 'Dhiisi',
+        toastSubmitted: 'Iyyannoon keessan milkaa’inaan galmaa’eera! Lakkoofsa galmee:',
+      },
+      en: {
+        topBadge: 'NOTICE',
+        topAnnouncement: 'Bule Hora City (Southern Oromia) — Municipal E-Services and Annual Tax Registration are Open.',
+        brandTitle: 'Bule Hora City',
+        brandSubtitle: 'Municipal Administration & Citizen Services',
+        navWelcome: 'Welcome',
+        navAbout: 'About & History',
+        navServices: 'Services',
+        navNews: 'News & Notices',
+        navAdmin: 'Administration',
+        navContact: 'Contact',
+        navRequestBtn: 'Submit Request',
+        heroTag: 'Major City of Southern Oromia • Oromia Regional State',
+        heroTitle: 'Advancing Bule Hora City with Accessible Citizen Services',
+        heroSubtitle: 'Digital service and information gateway for Bule Hora City Administration in Southern Oromia. Access business licensing, land & cadastre info, building permits, civil certificates, and municipal tax guidance.',
+        searchPlaceholder: 'Ex: business license, cadastre, tax, building permit...',
+        searchSubmitBtn: 'Search',
+        popularLabel: 'Popular:',
+        snapshotLabel: 'City Snapshot',
+        snapshotTitle: 'Bule Hora • Southern Oromia',
+        snapshotDesc: 'A commercial, educational, and highland coffee hub in Southern Oromia shaped by a rich history, Oromo heritage, and steady urban growth.',
+        metricSubcities: 'City Sub-Units',
+        metricServices: 'Core E-Services',
+        metricAltitude: 'Highland Elevation',
+        heroCtaPrimary: 'Start Service Request',
+        heroCtaSecondary: 'Explore Offices',
+        quickPortalTitle: 'QUICK PORTAL ACCESS • DIRECT ACTIONS FOR CITIZENS & INVESTORS',
+        qpEService: 'e-Service',
+        qpReportIssue: 'Report Issue',
+        qpInvestment: 'Investment',
+        qpCoffee: 'Highland Coffee',
+        qpSubunits: 'Sub-Units',
+        qpContact: 'Contact',
+        aboutBadge: 'About Bule Hora & Its History',
+        aboutHeading: 'History, Location & Growth of Bule Hora City (Southern Oromia)',
+        aboutDesc: 'Bule Hora City is located in Southern Oromia. Throughout its history, it has grown into an important regional hub connecting highland and lowland trade, quality coffee production, higher education, and public services.',
+        historyHighlightTitle: 'Brief History & Location',
+        historyHighlightDesc: 'Established in a lush highland setting with reliable rainfall, Bule Hora serves today as a key commercial, educational, banking, and municipal administration center in Southern Oromia.',
+        visionTitle: 'Vision',
+        visionDesc: 'To build a city that serves its people well through reliable services and steady growth.',
+        missionTitle: 'Mission',
+        missionDesc: 'To improve daily life through practical services, accountable leadership, and thoughtful development.',
+        mandateTitle: 'Mandate',
+        mandateDesc: 'To guide city growth, support public services, and improve the quality of life for residents.',
+        glanceHeading: 'Bule Hora at a Glance',
+        glanceSub: 'Location, historical context, and governance structure.',
+        glance1Label: 'Location',
+        glance1Val: 'Southern Oromia',
+        glance1Desc: 'Green highland climate with reliable rainfall',
+        glance2Label: 'Elevation',
+        glance2Val: '~1,700m',
+        glance2Desc: 'Regional commercial and service hub',
+        glance3Label: 'Governance',
+        glance3Val: '4 Sub-Units & Sectors',
+        glance3Desc: 'Decentralized citizen service delivery',
+        glance4Label: 'Region',
+        glance4Val: 'Oromia Regional State',
+        glance4Desc: 'Southern Oromia urban hub',
+        servicesBadge: 'Municipal E-Services',
+        servicesHeading: 'Core Citizen & Business Services',
+        servicesSubheading: 'Select a service to view requirements or submit an online request to the relevant municipal office.',
+        filterAll: 'All',
+        filterBusiness: 'Business & Tax',
+        filterProperty: 'Land & Building',
+        filterCivil: 'Civil Records',
+        noResultsText: 'No municipal services matched your search query.',
+        resetSearchBtn: 'Reset Filters',
+        newsBadge: 'Civic Updates',
+        newsHeading: 'City News, Tenders & Public Notices',
+        newsFilterAll: 'All',
+        newsFilterAnnouncement: 'Announcement',
+        newsFilterInfrastructure: 'Infrastructure',
+        newsFilterInvestment: 'Investment',
+        subscribeUpdatesBtn: 'Request Alerts',
+        adminBadge: 'Governance Structure',
+        adminHeading: 'Bule Hora City Administration & Sectors',
+        adminDesc: 'Bule Hora City Administration in Southern Oromia works to deliver responsive public service, good governance, urban infrastructure development, and community safety.',
+        officeCardTitle: 'Office Hours & Location',
+        hoursWeekdayLabel: 'Monday – Friday',
+        hoursSaturdayLabel: 'Saturday',
+        hoursSaturdayVal: 'Registration & Front-Desk Support',
+        locationLabel: 'Location',
+        locationVal: 'Bule Hora City, Southern Oromia',
+        bookVisitBtn: 'Book Office Appointment',
+        subcitiesTitle: 'Sub-City & Service Zones',
+        sectorsTitle: 'Key Municipal Departments',
+        heritageBadge: 'Southern Oromia & Coffee Heritage',
+        heritageHeading: 'History, Natural Wealth, Oromia Coffee & Bule Hora Hospitality',
+        heritageDesc: 'Bule Hora sits in Southern Oromia in a lush highland setting with favorable rainfall. Its history and identity are closely tied to specialty coffee production, Gada cultural heritage, community harmony, and regional commerce.',
+        pillar1Title: 'Highland Coffee',
+        pillar1Desc: 'Quality coffee production and regional agricultural trade.',
+        pillar2Title: 'Urban Growth',
+        pillar2Desc: 'Roads, water, lighting, land planning, and youth employment.',
+        pillar3Title: 'Culture & Peace',
+        pillar3Desc: 'Peaceful coexistence, Oromo heritage, and warm hospitality.',
+        heritageQuote: '“Building a clean, prosperous, and inclusive city is our shared civic responsibility.”',
+        heritageFooterTag: 'Bule Hora • Southern Oromia',
+        investBtn: 'Investment Inquiry',
+        contactBadge: 'Contact & Support',
+        contactHeading: 'Reach Bule Hora City Administration',
+        contactDesc: 'Have questions or need help? Reach the Bule Hora City Administration using the details below or send a message through the form.',
+        hallAddressLabel: 'City Hall Address',
+        hallAddressVal: 'Bule Hora Municipal Center, Southern Oromia',
+        generalInquiriesLabel: 'General Inquiries',
+        feedbackFormTitle: 'Citizen Feedback',
+        fbLabelName: 'Full Name *',
+        fbLabelContact: 'Email or Phone *',
+        fbLabelMsg: 'Message *',
+        fbSubmitBtn: 'Submit Feedback',
+        footerBrandName: 'Bule Hora City Administration',
+        footerRegion: 'Southern Oromia • Oromia Regional State, Ethiopia',
+        footerAbout: 'Citizen information and municipal service portal for Bule Hora City (Southern Oromia). Structured as clean static HTML for easy hosting on GitHub Pages or municipal servers.',
+        footerColGov: 'Government',
+        fGovAbout: 'About & History',
+        fGovAdmin: 'Administration',
+        fGovNews: 'News & Notices',
+        footerColServices: 'Services',
+        fSrvAll: 'Municipal Services',
+        fSrvReport: 'Report an Issue',
+        fSrvCivil: 'Civil Certificates',
+        fLinkHeritage: 'Coffee & Heritage',
+        footerContactTitle: 'Investment & Contact',
+        fAddr: 'Bule Hora Municipal Center, Southern Oromia',
+        copyrightText: 'Bule Hora City Administration. All Rights Reserved.',
+        staticReadyNote: 'Static HTML Portal • Ready for GitHub Pages & Web Hosting',
+        modalReqLabel: 'Requirements & Supporting Documents',
+        modalTurnaroundLabel: 'Typical Processing Time:',
+        modalApplyBtn: 'Apply for This Service',
+        modalCloseBtn: 'Close',
+        cardDetailsBtn: 'Requirements',
+        cardApplyBtn: 'Apply',
+        inquiryBadge: 'E-Service / Inquiry',
+        inquiryModalTitle: 'Submit Service Request or Inquiry',
+        labelName: 'Full Name *',
+        labelPhone: 'Phone Number *',
+        labelTopic: 'Service / Topic',
+        labelSubcity: 'City Sub-Unit',
+        labelMessage: 'Request or Inquiry Details *',
+        submitInquiryBtn: 'Submit Request',
+        cancelInquiryBtn: 'Cancel',
+        toastSubmitted: 'Your request has been logged! Reference ID:',
+      },
+      am: {
+        topBadge: 'ማስታወቂያ',
+        topAnnouncement: 'ቡሌ ሆራ ከተማ (ደቡብ ኦሮሚያ) — የኤሌክትሮኒክስ አገልግሎቶች እና የግብር ምዝገባ ክፍት ናቸው።',
+        brandTitle: 'ቡሌ ሆራ ከተማ',
+        brandSubtitle: 'የከተማ አስተዳደር እና የነዋሪዎች አገልግሎት',
+        navWelcome: 'እንኳን ደህና መጡ',
+        navAbout: 'ታሪክ እና መረጃ',
+        navServices: 'አገልግሎቶች',
+        navNews: 'ዜና እና ማስታወቂያ',
+        navAdmin: 'አስተዳደር',
+        navContact: 'ያግኙን',
+        navRequestBtn: 'ጥያቄ ያቅርቡ',
+        heroTag: 'የደቡብ ኦሮሚያ ዋና ከተማ • የኦሮሚያ ክልላዊ መንግስት',
+        heroTitle: 'የቡሌ ሆራ ከተማን እድገት የሚያፋጥን ቀልጣፋ የነዋሪዎች አገልግሎት',
+        heroSubtitle: 'በደቡብ ኦሮሚያ የምትገኘው የቡሌ ሆራ ከተማ አስተዳደር ዲጂታል የመረጃ እና የአገልግሎት መግቢያ። የንግድ ፈቃድ፣ የመሬት እና ካዳስተር መረጃ፣ የግንባታ ፈቃድ፣ የሲቪል ሰርተፊኬት እና የግብር መረጃ በቀላሉ ያግኙ።',
+        searchPlaceholder: 'ለምሳሌ፡ የንግድ ፈቃድ፣ ካዳስተር፣ ግብር፣ ግንባታ...',
+        searchSubmitBtn: 'ፈልግ',
+        popularLabel: 'ተፈላጊ፡',
+        snapshotLabel: 'የከተማዋ አጭር መحة',
+        snapshotTitle: 'ቡሌ ሆራ • ደቡብ ኦሮሚያ',
+        snapshotDesc: 'በደቡብ ኦሮሚያ የሚገኝ የንግድ፣ የትምህርት እና የጥራት ያለው የደጋ ቡና ማዕከል እንዲሁም የታሪክ እና የእድገት ከተማ።',
+        metricSubcities: 'የከተማ ክፍሎች',
+        metricServices: 'ዋና ኢ-አገልግሎቶች',
+        metricAltitude: 'የደጋ ከፍታ',
+        heroCtaPrimary: 'የአገልግሎት ጥያቄ ይጀምሩ',
+        heroCtaSecondary: 'ቢሮዎችን ይመልከቱ',
+        quickPortalTitle: 'ፈጣን የፖርታል መዳረሻ • ለነዋሪዎች እና ለባለሀብቶች',
+        qpEService: 'ኢ-አገልግሎት',
+        qpReportIssue: 'ችግር ያሳውቁ',
+        qpInvestment: 'ኢንቨስትመንት',
+        qpCoffee: 'የደጋ ቡና',
+        qpSubunits: 'የከተማ ክፍሎች',
+        qpContact: 'ያግኙን',
+        aboutBadge: 'ስለ ቡሌ ሆራ እና ታሪኳ',
+        aboutHeading: 'የቡሌ ሆራ ከተማ ታሪክ፣ አቀማመጥ እና እድገት (ደቡብ ኦሮሚያ)',
+        aboutDesc: 'ቡሌ ሆራ ከተማ በደቡብ ኦሮሚያ ትገኛለች። በታሪኳ የደጋ እና የቆላ የንግድ እንቅስቃሴዎችን፣ የጥራት ቡና ምርትን፣ የትምህርት ተቋማትን እና የህዝብ አገልግሎቶችን በማስተሳሰር የእድገት ማዕከል ሆና ቆይታለች።',
+        historyHighlightTitle: 'አጭር ታሪክ እና አቀማመጥ',
+        historyHighlightDesc: 'ለምለም በሆነ የደጋ አየር ንብረት እና በቂ ዝናብ ላይ የተመሰረተችው ቡሌ ሆራ ዛሬ በደቡብ ኦሮሚያ የንግድ፣ የትምህርት፣ የባንክ እና የከተማ አስተዳደር ማዕከል ሆና ታገለግላለች።',
+        visionTitle: 'ራዕይ',
+        visionDesc: 'በአስተማማኝ አገልግሎት እና በዘላቂ እድገት ነዋሪዎቿን በሚገባ የምታገለግል ከተማ መገንባት።',
+        missionTitle: 'ተልዕኮ',
+        missionDesc: 'በተግባራዊ አገልግሎት፣ በተጠያቂነት እና በታሰበበት ልማት የነዋሪዎችን የዕለት ተዕለት ኑሮ ማሻሻል።',
+        mandateTitle: 'ተግባር እና ኃላፊነት',
+        mandateDesc: 'የከተማ እድገትን መምራት፣ የህዝብ አገልግሎትን መደገፍ እና የነዋሪዎችን የኑሮ ጥራት ማሳደግ።',
+        glanceHeading: 'ቡሌ ሆራ በአጭሩ (At a Glance)',
+        glanceSub: 'አቀማመጥ፣ ታሪካዊ ዳራ እና የአስተዳደር መዋቅር።',
+        glance1Label: 'አቀማመጥ',
+        glance1Val: 'ደቡብ ኦሮሚያ',
+        glance1Desc: 'ለምለም የደጋ አየር ንብረት እና በቂ ዝናብ',
+        glance2Label: 'ከፍታ',
+        glance2Val: '~1,700ሜ',
+        glance2Desc: 'የአካባቢ የንግድ እና የአገልግሎት ማዕከል',
+        glance3Label: 'አስተዳደር',
+        glance3Val: '4 ክፍሎች እና ዘርፎች',
+        glance3Desc: 'የተማከለ የነዋሪዎች አገልግሎት አሰጣጥ',
+        glance4Label: 'ክልል',
+        glance4Val: 'የኦሮሚያ ክልላዊ መንግስት',
+        glance4Desc: 'የደቡብ ኦሮሚያ የልማት ማዕከል',
+        servicesBadge: 'የከተማ ኢ-አገልግሎቶች',
+        servicesHeading: 'ዋና የነዋሪዎች እና የንግድ አገልግሎቶች',
+        servicesSubheading: 'የሚፈልጉትን አገልግሎት በመምረጥ መስፈርቶችን ይመልከቱ ወይም የመስመር ላይ ጥያቄ ያቅርቡ።',
+        filterAll: 'ሁሉም',
+        filterBusiness: 'ንግድ እና ግብር',
+        filterProperty: 'መሬት እና ግንባታ',
+        filterCivil: 'የሲቪል ሰነዶች',
+        noResultsText: 'በፍለጋዎ መሰረት የተገኘ አገልግሎት የለም።',
+        resetSearchBtn: 'ማጣሪያ ዳግም ያስጀምሩ',
+        newsBadge: 'ወቅታዊ መረጃ',
+        newsHeading: 'ዜና፣ ጨረታ እና የከተማ ማስታወቂያዎች',
+        newsFilterAll: 'ሁሉም',
+        newsFilterAnnouncement: 'ማስታወቂያ',
+        newsFilterInfrastructure: 'መሰረተ ልማት',
+        newsFilterInvestment: 'ኢንቨስትመንት',
+        subscribeUpdatesBtn: 'ማሳወቂያ ይጠይቁ',
+        adminBadge: 'የአስተዳደር መዋቅር',
+        adminHeading: 'የቡሌ ሆራ ከተማ አስተዳደር እና ዘርፎች',
+        adminDesc: 'በደቡብ ኦሮሚያ የምትገኘው የቡሌ ሆራ ከተማ አስተዳደር ጥራት ያለው የህዝብ አገልግሎት፣ መልካም አስተዳደር፣ የመሰረተ ልማት ግንባታ እና የአካባቢ ሰላም ለማረጋገጥ ይሰራል።',
+        officeCardTitle: 'የስራ ሰዓት እና የቢሮ አድራሻ',
+        hoursWeekdayLabel: 'ሰኞ – አርብ',
+        hoursSaturdayLabel: 'ቅዳሜ',
+        hoursSaturdayVal: 'የምዝገባ እና የመረጃ መስጫ',
+        locationLabel: 'አድራሻ',
+        locationVal: 'ቡሌ ሆራ ከተማ፣ ደቡብ ኦሮሚያ',
+        bookVisitBtn: 'የቢሮ ቀጠሮ ይያዙ',
+        subcitiesTitle: 'የከተማ ክፍሎች እና የአገልግሎት ቀጠናዎች',
+        sectorsTitle: 'ዋና የአስተዳደር ዘርፎች',
+        heritageBadge: 'ደቡብ ኦሮሚያ እና የቡና ቅርስ',
+        heritageHeading: 'ታሪክ፣ የተፈጥሮ ጸጋ፣ የኦሮሚያ ቡና እና የቡሌ ሆራ እንግዳ ተቀባይነት',
+        heritageDesc: 'ቡሌ ሆራ በደቡብ ኦሮሚያ ለምለም በሆነ የደጋ አየር ንብረት እና በቂ ዝናብ የምትታወቅ ከተማ ነች። ታሪኳ እና ማንነቷ ከጥራት ቡና ምርት፣ ከገዳ ስርዓት፣ ከማህበራዊ አብሮነት እና ከንግድ እድገት ጋር የተሳሰረ ነው።',
+        pillar1Title: 'የደጋ ቡና',
+        pillar1Desc: 'ጥራት ያለው የቡና ምርት እና የአካባቢ የንግድ እንቅስቃሴ።',
+        pillar2Title: 'የከተማ ልማት',
+        pillar2Desc: 'መንገድ፣ ውሃ፣ መብራት፣ የመሬት እቅድ እና የወጣቶች ስራ እድል።',
+        pillar3Title: 'ባህል እና ሰላም',
+        pillar3Desc: 'ሰላማዊ አብሮነት፣ የኦሮሞ ባህል እና ሞቅ ያለ እንግዳ ተቀባይነት።',
+        heritageQuote: '“ንጹህ፣ የበለጸገች እና ሁሉን አቀፍ ከተማ መገንባት የጋራ ኃላፊነታችን ነው።”',
+        heritageFooterTag: 'ቡሌ ሆራ • ደቡብ ኦሮሚያ',
+        investBtn: 'የኢንቨስትመንት ጥያቄ',
+        contactBadge: 'ግንኙነት እና ድጋፍ',
+        contactHeading: 'የቡሌ ሆራ ከተማ አስተዳደርን ያግኙ',
+        contactDesc: 'ጥያቄ ወይም እገዛ ከፈለጉ ከታች ባለው አድራሻ ወይም በቅጹ በኩል የቡሌ ሆራ ከተማ አስተዳደርን ያግኙ።',
+        hallAddressLabel: 'የዋና ቢሮ አድራሻ',
+        hallAddressVal: 'ቡሌ ሆራ ማዕከላዊ አስተዳደር፣ ደቡብ ኦሮሚያ',
+        generalInquiriesLabel: 'አጠቃላይ ጥያቄዎች',
+        feedbackFormTitle: 'የነዋሪዎች አስተያየት',
+        fbLabelName: 'ሙሉ ስም *',
+        fbLabelContact: 'ኢሜይል ወይም ስልክ *',
+        fbLabelMsg: 'መልዕክት *',
+        fbSubmitBtn: 'አስተያየት ላክ',
+        footerBrandName: 'የቡሌ ሆራ ከተማ አስተዳደር',
+        footerRegion: 'ደቡብ ኦሮሚያ • የኦሮሚያ ክልላዊ መንግስት፣ ኢትዮጵያ',
+        footerAbout: 'የቡሌ ሆራ ከተማ አስተዳደር (ደቡብ ኦሮሚያ) የመረጃ እና የአገልግሎት ፖርታል። በቀላሉ በGitHub Pages ወይም በድረ-ገጽ ማስተናገጃ ለመጫን የተዘጋጀ።',
+        footerColGov: 'አስተዳደር',
+        fGovAbout: 'ታሪክ እና መረጃ',
+        fGovAdmin: 'አስተዳደር እና ክፍሎች',
+        fGovNews: 'ዜና እና ማስታወቂያ',
+        footerColServices: 'አገልግሎቶች',
+        fSrvAll: 'የከተማ አገልግሎቶች',
+        fSrvReport: 'ችግር ያሳውቁ',
+        fSrvCivil: 'የሲቪል ሰነዶች',
+        fLinkHeritage: 'ባህል እና ቡና',
+        footerContactTitle: 'ኢንቨስትመንት እና አድራሻ',
+        fAddr: 'ቡሌ ሆራ ማዕከላዊ አስተዳደር፣ ደቡብ ኦሮሚያ',
+        copyrightText: 'የቡሌ ሆራ ከተማ አስተዳደር። መብቱ በህግ የተጠበቀ ነው።',
+        staticReadyNote: 'Static HTML Portal • Ready for GitHub Pages & Web Hosting',
+        modalReqLabel: 'መስፈርቶች እና አስፈላጊ ሰነዶች',
+        modalTurnaroundLabel: 'አማካይ የአገልግሎት ጊዜ፡',
+        modalApplyBtn: 'ለዚህ አገልግሎት ያመልክቱ',
+        modalCloseBtn: 'ዝጋ',
+        cardDetailsBtn: 'መስፈርቶች',
+        cardApplyBtn: 'ያመልክቱ',
+        inquiryBadge: 'ኢ-አገልግሎት / ጥያቄ',
+        inquiryModalTitle: 'የአገልግሎት ጥያቄ ወይም አስተያየት ያቅርቡ',
+        labelName: 'ሙሉ ስም *',
+        labelPhone: 'ስልክ ቁጥር *',
+        labelTopic: 'የአገልግሎት አይነት / ርዕስ',
+        labelSubcity: 'የከተማ ክፍል',
+        labelMessage: 'የጥያቄ ዝርዝር *',
+        submitInquiryBtn: 'ጥያቄ ላክ',
+        cancelInquiryBtn: 'ሰርዝ',
+        toastSubmitted: 'ጥያቄዎ ተመዝግቧል! የመለያ ቁጥር፡',
+      },
+    };
+        {
+          id: 'investment',
+          category: 'business',
+          icon: 'investment',
+          accentClass: 'bg-amber-100 text-amber-800',
+          title: {
+            om: 'Deeggarsa Invastimantii Bulee Horaa',
+            en: 'Bule Hora Investment Desk',
+            am: 'የቡሌ ሆራ የኢንቨስትመንት ድጋፍ',
+          },
+          desc: {
+            om: 'Odeeffannoo invastimantii, qindeessa buna baddaa, tajaajila keessummaa fi qajeelfama hojii Kibba Oromiyaa.',
+            en: 'Investment guidance, highland coffee value-addition, hospitality, and regional project facilitation in Southern Oromia.',
+            am: 'በደቡብ ኦሮሚያ የኢንቨስትመንት መረጃ፣ የደጋ ቡና እሴት ማከል፣ የእንግዳ ተቀባይነት እና የፕሮጀክት መመሪያ።',
+          },
+          requirements: {
+            om: [
+              'Ibsa pirojektii ykn karoora invastimantii',
+              'Ragaa eenyummaa ykn sanada dhaabbatummaa',
+              'Ibsa dhiyeessa kaappitaalaa fi carraa hojii',
+            ],
+            en: [
+              'Project concept or investment profile',
+              'Valid ID or business registration document',
+              'Capital and job creation overview',
+            ],
+            am: [
+              'የፕሮጀክት ሀሳብ ወይም የኢንቨስትመንት እቅድ',
+              'የታደሰ መታወቂያ ወይም የድርጅት ሰነድ',
+              'የካፒታል እና የስራ እድል ዝርዝር',
+            ],
+          },
+          turnaround: {
+            om: 'Guyyoota 3 – 7 hojii',
+            en: '3 – 7 business days',
+            am: '3 – 7 የስራ ቀናት',
+          },
+        },
+        summary: {
+          om: 'Daldaltoonni Magaalaa Bulee Horaa ragaalee barbaachisan qabachuun tajaajila saffisaa fi iftoomina qabu argachuu danda’u.',
+          en: 'Traders in Bule Hora can complete registrations and renewals faster with clear document checklists.',
+          am: 'የቡሌ ሆራ ነጋዴዎች ግልጽ በሆነ የሰነድ ዝርዝር የንግድ ፈቃድ እና እድሳት በፍጥነት ማግኘት ይችላሉ።',
+        },
+      },
+      {
+        category: 'infrastructure',
+        date: { om: 'Waxabajjii 2026', en: 'June 2026', am: 'ሰኔ 2026' },
+        tag: { om: 'Misooma', en: 'Infrastructure', am: 'መሰረተ ልማት' },
+        title: {
+          om: 'Eegumsa Qulqullina Magaalaa, Daandii Keessoo fi Ifa Karaa Irratti Xiyyeeffannoon Kenname',
+          en: 'Focus on Urban Cleanliness, Internal Roads & Street Lighting',
+          am: 'በከተማ ጽዳት፣ በውስጥ መንገዶች እና በመንገድ መብራት ላይ ትኩረት ተሰጥቷል',
+        },
+        summary: {
+          om: 'Kutaalee magaalaa hunda keessatti qulqullina naannoo eeguu fi misooma bu’uuraalee misoomaa ceesisuuf hawaasni ni hirmaata.',
+          en: 'Community clean-up drives and maintenance schedules are coordinated across city sub-units.',
+          am: 'በሁሉም የከተማ ክፍሎች የጽዳት እና የመሰረተ ልማት ጥገና ስራዎች ከነዋሪዎች ጋር እየተከናወኑ ናቸው።',
+        },
+      },
+      {
+        category: 'investment',
+        date: { om: 'Waxabajjii 2026', en: 'June 2026', am: 'ሰኔ 2026' },
+        tag: { om: 'Invastimantii', en: 'Investment', am: 'ኢንቨስትመንት' },
+        title: {
+          om: 'Carraa Invastimantii Qonna Buna Baddaa, Qindeessa Oomishaa fi Tajaajila Turizimii',
+          en: 'Investment Opportunities in Highland Coffee, Agro-Processing & Hospitality',
+          am: 'በደጋ ቡና፣ በግብርና ማቀነባበሪያ እና በአገልግሎት ዘርፍ የኢንቨስትመንት እድሎች',
+        },
+        summary: {
+          om: 'Abbootiin qabeenyaa fi invastimantii naannoo Bulee Horaa irratti bobba’uu barbaadan odeeffannoo fi deeggarsa argachuu ni danda’u.',
+          en: 'Investors interested in Bule Hora and West Guji can request guidance on priority sectors.',
+          am: 'በቡሌ ሆራ እና በምዕራብ ጉጂ መዋዕለ ንዋይ ማፍሰስ የሚፈልጉ ባለሀብቶች መረጃ እና ድጋፍ ማግኘት ይችላሉ።',
+        },
+      },
+    ];
+
+    // Sub-cities / Service Zones
+    const subcitiesData = [
+      {
+        name: { om: 'Kutaa Giddugaleessaa', en: 'Central Sub-Unit', am: 'ማዕከላዊ ክፍል' },
+        note: { om: 'Wiirtuu bulchiinsaa, gabaa giddugaleessaa fi tajaajila waloo', en: 'Civic core, central market & general services', am: 'ማዕከላዊ ገበያ እና ዋና የአስተዳደር አገልግሎት' },
+      },
+      {
+        name: { om: 'Kutaa Baddaa / Ol’aanaa', en: 'Highland Sub-Unit', am: 'የደጋ ክፍል' },
+        note: { om: 'Naannoo baddaa, qubsuma haaraa fi misooma naannoo', en: 'Highland wards, residential growth & green spaces', am: 'የደጋ ቀጠና፣ የመኖሪያ እድገት እና አረንጓዴ ስፍራ' },
+      },
+      {
+        name: { om: 'Kutaa Daldalaa & Gabaa', en: 'Commerce & Market Unit', am: 'የንግድ እና ገበያ ክፍል' },
+        note: { om: 'Daldala buna, oomisha qonnaa fi sochii geejjibaa', en: 'Coffee trade, agricultural markets & transit', am: 'የቡና ንግድ፣ የግብርና ምርት እና የትራንስፖርት እንቅስቃሴ' },
+      },
+      {
+        name: { om: 'Kutaa Misooma & Ijaarsaa', en: 'Development & Works Unit', am: 'የልማት እና ግንባታ ክፍል' },
+        note: { om: 'Kaadastiraa, pilaanii magaalaa fi hordoffii ijaarsaa', en: 'Cadastre, urban planning & permit coordination', am: 'ካዳስተር፣ የከተማ ፕላን እና የግንባታ ክትትል' },
+      },
+    ];
+
+    // Municipal Sectors
+    const sectorsData = [
+      {
+      mapText('navWelcome', t.navWelcome);
+      mapText('navAbout', t.navAbout);
+      mapText('navServices', t.navServices);
+      mapText('navNews', t.navNews);
+      mapText('navAdmin', t.navAdmin);
+      mapText('navContact', t.navContact);
+      mapText('navRequestBtn', t.navRequestBtn);
+      mapText('mobNavWelcome', t.navWelcome);
+      mapText('mobNavAbout', t.navAbout);
+      mapText('mobNavServices', t.navServices);
+      mapText('mobNavNews', t.navNews);
+      mapText('mobNavAdmin', t.navAdmin);
+      mapText('mobNavContact', t.navContact);
+      mapText('mobNavRequestBtn', t.navRequestBtn);
+      mapText('heroTag', t.heroTag);
+      mapText('heroTitle', t.heroTitle);
+      mapText('heroSubtitle', t.heroSubtitle);
+      mapText('quickPortalTitle', t.quickPortalTitle);
+      mapText('qpEService', t.qpEService);
+      mapText('qpReportIssue', t.qpReportIssue);
+      mapText('qpInvestment', t.qpInvestment);
+      mapText('qpCoffee', t.qpCoffee);
+      mapText('qpSubunits', t.qpSubunits);
+      mapText('qpContact', t.qpContact);
+      mapText('aboutBadge', t.aboutBadge);
+      mapText('aboutHeading', t.aboutHeading);
+      mapText('aboutDesc', t.aboutDesc);
+      mapText('historyHighlightTitle', t.historyHighlightTitle);
+      mapText('historyHighlightDesc', t.historyHighlightDesc);
+      mapText('visionTitle', t.visionTitle);
+      mapText('visionDesc', t.visionDesc);
+      mapText('missionTitle', t.missionTitle);
+      mapText('missionDesc', t.missionDesc);
+      mapText('mandateTitle', t.mandateTitle);
+      mapText('mandateDesc', t.mandateDesc);
+      mapText('glanceHeading', t.glanceHeading);
+      mapText('glanceSub', t.glanceSub);
+      mapText('glance1Label', t.glance1Label);
+      mapText('glance1Val', t.glance1Val);
+      mapText('glance1Desc', t.glance1Desc);
+      mapText('glance2Label', t.glance2Label);
+      mapText('glance2Val', t.glance2Val);
+      mapText('glance2Desc', t.glance2Desc);
+      mapText('glance3Label', t.glance3Label);
+      mapText('glance3Val', t.glance3Val);
+      mapText('glance3Desc', t.glance3Desc);
+      mapText('glance4Label', t.glance4Label);
+      mapText('glance4Val', t.glance4Val);
+      mapText('glance4Desc', t.glance4Desc);
+      mapText('contactBadge', t.contactBadge);
+      mapText('contactHeading', t.contactHeading);
+      mapText('contactDesc', t.contactDesc);
+      mapText('hallAddressLabel', t.hallAddressLabel);
+      mapText('hallAddressVal', t.hallAddressVal);
+      mapText('generalInquiriesLabel', t.generalInquiriesLabel);
+      mapText('feedbackFormTitle', t.feedbackFormTitle);
+      mapText('fbLabelName', t.fbLabelName);
+      mapText('fbLabelContact', t.fbLabelContact);
+      mapText('fbLabelMsg', t.fbLabelMsg);
+      mapText('fbSubmitBtn', t.fbSubmitBtn);
+      mapText('footerColGov', t.footerColGov);
+      mapText('fGovAbout', t.fGovAbout);
+      mapText('fGovAdmin', t.fGovAdmin);
+      mapText('fGovNews', t.fGovNews);
+      mapText('footerColServices', t.footerColServices);
+      mapText('fSrvAll', t.fSrvAll);
+      mapText('fSrvReport', t.fSrvReport);
+      mapText('fSrvCivil', t.fSrvCivil);
+
+      const searchInput = document.getElementById('portalSearchInput');
+      if (searchInput) {
+        searchInput.placeholder = t.searchPlaceholder;
+        searchInput.setAttribute('aria-label', t.searchPlaceholder);
+      }
+
+      mapText('searchSubmitBtn', t.searchSubmitBtn);
+      mapText('popularLabel', t.popularLabel);
+      mapText('snapshotLabel', t.snapshotLabel);
+      mapText('snapshotTitle', t.snapshotTitle);
+      mapText('snapshotDesc', t.snapshotDesc);
+      mapText('metricSubcities', t.metricSubcities);
+      mapText('metricServices', t.metricServices);
+      mapText('metricAltitude', t.metricAltitude);
+      mapText('heroCtaPrimary', t.heroCtaPrimary);
+      mapText('heroCtaSecondary', t.heroCtaSecondary);
+      mapText('servicesBadge', t.servicesBadge);
+      mapText('servicesHeading', t.servicesHeading);
+      mapText('servicesSubheading', t.servicesSubheading);
+      mapText('noResultsText', t.noResultsText);
+      mapText('resetSearchBtn', t.resetSearchBtn);
+      mapText('newsBadge', t.newsBadge);
+      mapText('newsHeading', t.newsHeading);
+      mapText('subscribeUpdatesBtn', t.subscribeUpdatesBtn);
+      mapText('adminBadge', t.adminBadge);
+      mapText('adminHeading', t.adminHeading);
+      mapText('adminDesc', t.adminDesc);
+      mapText('officeCardTitle', t.officeCardTitle);
+      mapText('hoursWeekdayLabel', t.hoursWeekdayLabel);
+      mapText('hoursSaturdayLabel', t.hoursSaturdayLabel);
+      mapText('hoursSaturdayVal', t.hoursSaturdayVal);
+      mapText('locationLabel', t.locationLabel);
+      mapText('locationVal', t.locationVal);
+      mapText('bookVisitBtn', t.bookVisitBtn);
+      mapText('subcitiesTitle', t.subcitiesTitle);
+      mapText('sectorsTitle', t.sectorsTitle);
+      mapText('heritageBadge', t.heritageBadge);
+      mapText('heritageHeading', t.heritageHeading);
+      mapText('heritageDesc', t.heritageDesc);
+      mapText('pillar1Title', t.pillar1Title);
+      mapText('pillar1Desc', t.pillar1Desc);
+      mapText('pillar2Title', t.pillar2Title);
+      mapText('pillar2Desc', t.pillar2Desc);
+      mapText('pillar3Title', t.pillar3Title);
+      mapText('pillar3Desc', t.pillar3Desc);
+      mapText('heritageQuote', t.heritageQuote);
+      mapText('heritageFooterTag', t.heritageFooterTag);
+      mapText('investBtn', t.investBtn);
+      mapText('footerBrandName', t.footerBrandName);
+      mapText('footerRegion', t.footerRegion);
+      mapText('footerAbout', t.footerAbout);
+      mapText('footerQuickLinksTitle', t.footerQuickLinksTitle);
+      mapText('fLinkServices', t.fLinkServices);
+      mapText('fLinkNews', t.fLinkNews);
+      mapText('fLinkAdmin', t.fLinkAdmin);
+      mapText('fLinkHeritage', t.fLinkHeritage);
+      mapText('footerContactTitle', t.footerContactTitle);
+      mapText('fAddr', t.fAddr);
+      mapText('staticReadyNote', t.staticReadyNote);
+      mapText('serviceModalReqLabel', t.modalReqLabel);
+      mapText('serviceModalTurnaroundLabel', t.modalTurnaroundLabel);
+      mapText('serviceModalApplyBtn', t.modalApplyBtn);
+      mapText('serviceModalCloseBtn', t.modalCloseBtn);
+      mapText('inquiryBadge', t.inquiryBadge);
+      mapText('inquiryModalTitle', t.inquiryModalTitle);
+      mapText('labelName', t.labelName);
+      mapText('labelPhone', t.labelPhone);
+      mapText('labelTopic', t.labelTopic);
+      mapText('labelSubcity', t.labelSubcity);
+      mapText('labelMessage', t.labelMessage);
+      mapText('submitInquiryBtn', t.submitInquiryBtn);
+      mapText('cancelInquiryBtn', t.cancelInquiryBtn);
+
+      const year = document.getElementById('currentYear')?.textContent || '2026';
+      const copyrightEl = document.getElementById('copyrightText');
+      if (copyrightEl) {
+        copyrightEl.innerHTML = `© <span id="currentYear">${year}</span> ${t.copyrightText}`;
+      }
+
+      renderFilterPills();
+      renderNewsFilterPills();
+      renderServices();
+      renderNews();
+      renderAdministration();
+    }
+
+    // Update news filter pill labels & active state
+    function renderNewsFilterPills() {
+      const t = i18n[currentLang];
+      const labels = {
+        all: t.newsFilterAll,
+        announcement: t.newsFilterAnnouncement,
+        infrastructure: t.newsFilterInfrastructure,
+        investment: t.newsFilterInvestment,
+      };
+      document.querySelectorAll('.news-pill').forEach((pill) => {
+        const key = pill.getAttribute('data-news-filter');
+        if (labels[key]) pill.textContent = labels[key];
+        const active = key === activeNewsFilter;
+        pill.className = active
+          ? 'news-pill px-3 py-1.5 rounded-xl text-xs font-semibold bg-civic-700 text-white transition'
+          : 'news-pill px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition';
+      });
+    }
+
+    function filterNews(cat) {
+      activeNewsFilter = cat;
+      renderNewsFilterPills();
+      renderNews();
+    }
+
+    // Update filter pill labels & active state
+    function renderFilterPills() {
+      const t = i18n[currentLang];
+      const labels = {
+        all: t.filterAll,
+        business: t.filterBusiness,
+        property: t.filterProperty,
+        civil: t.filterCivil,
+      };
+
+      document.querySelectorAll('.filter-pill').forEach((pill) => {
+        const key = pill.getAttribute('data-filter');
+        if (labels[key]) pill.textContent = labels[key];
+        const active = key === activeCategoryFilter;
+        pill.className = active
+          ? 'filter-pill px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-civic-700 text-white transition'
+          : 'filter-pill px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-white text-slate-700 border border-slate-200 hover:bg-slate-50 transition';
+      });
+    }
+
+    // Render filtered/searched municipal service cards
+    function renderServices() {
+      const grid = document.getElementById('servicesGrid');
+      const emptyState = document.getElementById('noServicesFound');
+      if (!grid || !emptyState) return;
+
+      const t = i18n[currentLang];
+      const q = currentSearchQuery.trim().toLowerCase();
+
+      const filtered = servicesData.filter((item) => {
+        const matchesCat = activeCategoryFilter === 'all' || item.category === activeCategoryFilter;
+        if (!matchesCat) return false;
+        if (!q) return true;
+
+        const haystack = [
+          item.title.om, item.title.en, item.title.am,
+          item.desc.om, item.desc.en, item.desc.am,
+          item.id, item.category,
+        ]
+          .join(' ')
+          .toLowerCase();
+
+        return haystack.includes(q);
+      });
+
+      if (filtered.length === 0) {
+        grid.innerHTML = '';
+        emptyState.classList.remove('hidden');
+        return;
+      }
+
+      emptyState.classList.add('hidden');
+      grid.innerHTML = filtered
+        .map(
+          (item) => `
+          <article class="bg-white rounded-2xl p-6 border border-slate-200/90 shadow-card hover:shadow-civic hover:-translate-y-0.5 transition flex flex-col justify-between">
+            <div>
+              <div class="flex items-center justify-between gap-3 mb-4">
+                <div class="w-12 h-12 rounded-2xl ${item.accentClass} flex items-center justify-center shrink-0">
+                  ${getServiceIconSvg(item.icon)}
+                </div>
+                <span class="text-xs font-semibold text-civic-800 bg-civic-50 border border-civic-200/70 px-2.5 py-1 rounded-lg">
+                  ${item.turnaround[currentLang]}
+                </span>
+              </div>
+
+              <h3 class="text-lg font-bold text-slate-900 leading-snug">
+                ${item.title[currentLang]}
+              </h3>
+              <p class="text-sm text-slate-600 mt-2 leading-relaxed">
+                ${item.desc[currentLang]}
+              </p>
+            </div>
+
+            <div class="pt-5 mt-5 border-t border-slate-100 flex items-center gap-2.5">
+              <button
+                type="button"
+                onclick="openServiceModal('${item.id}')"
+                class="flex-1 py-2.5 px-3.5 rounded-xl border border-slate-200 hover:border-civic-700 hover:text-civic-800 text-slate-700 text-xs sm:text-sm font-semibold transition"
+              >
+                ${t.cardDetailsBtn}
+              </button>
+              <button
+                type="button"
+                onclick="openInquiryModal('${item.id}')"
+                class="flex-1 py-2.5 px-3.5 rounded-xl bg-civic-700 hover:bg-civic-800 text-white text-xs sm:text-sm font-semibold transition"
+              >
+                ${t.cardApplyBtn}
+              </button>
+            </div>
+          </article>
+        `
+        )
+        .join('');
+    }
+
+    // Render news & announcements
+    function renderNews() {
+      const grid = document.getElementById('newsGrid');
+      if (!grid) return;
+
+      const items = newsData.filter((n) => activeNewsFilter === 'all' || n.category === activeNewsFilter);
+      grid.innerHTML = items
+        .map(
+          (n) => `
+          <article class="rounded-2xl bg-slate-50 border border-slate-200/80 p-6 flex flex-col justify-between hover:bg-white hover:shadow-card transition">
+            <div>
+              <div class="flex items-center justify-between gap-2 text-xs font-semibold mb-3">
+                <span class="px-2.5 py-1 rounded-full bg-civic-100 text-civic-800">
+                  ${n.tag[currentLang]}
+                </span>
+                <span class="text-slate-500">${n.date[currentLang]}</span>
+              </div>
+              <h3 class="text-base sm:text-lg font-bold text-slate-900 leading-snug">
+                ${n.title[currentLang]}
+              </h3>
+              <p class="text-sm text-slate-600 mt-2 leading-relaxed">
+                ${n.summary[currentLang]}
+              </p>
+            </div>
+            <div class="pt-4 mt-4 border-t border-slate-200/70">
+              <button
+                type="button"
+                onclick="openInquiryModal('announcement')"
+                class="text-xs sm:text-sm font-bold text-civic-700 hover:text-civic-900 inline-flex items-center gap-1 transition"
+              >
+                <span>${i18n[currentLang].navRequestBtn}</span>
+                <span aria-hidden="true">→</span>
+              </button>
+            </div>
+          </article>
+        `
+        )
+        .join('');
+    }
+
+    // Render sub-cities and municipal sectors
+    function renderAdministration() {
+      const subGrid = document.getElementById('subcitiesGrid');
+      const secGrid = document.getElementById('sectorsGrid');
+
+      if (subGrid) {
+        subGrid.innerHTML = subcitiesData
+          .map(
+            (s) => `
+            <div class="rounded-2xl bg-white p-4 border border-slate-200/90 shadow-xs">
+              <div class="font-bold text-slate-900 text-sm">${s.name[currentLang]}</div>
+              <p class="text-xs text-slate-600 mt-1 leading-relaxed">${s.note[currentLang]}</p>
+            </div>
+          `
+          )
+          .join('');
+      }
+
+      if (secGrid) {
+        secGrid.innerHTML = sectorsData
+          .map(
+            (sec) => `
+            <div class="rounded-2xl bg-civic-50/70 p-4 border border-civic-200/60">
+              <div class="font-bold text-civic-950 text-sm">${sec.name[currentLang]}</div>
+              <p class="text-xs text-slate-600 mt-1 leading-relaxed">${sec.desc[currentLang]}</p>
+            </div>
+          `
+          )
+          .join('');
+      }
+    }
+
+    // Filter handlers & search handlers
+    function filterServices(category) {
+      activeCategoryFilter = category;
+      renderFilterPills();
+      renderServices();
+    }
+
+    function handleLiveSearch(value) {
+      currentSearchQuery = value;
+      const clearBtn = document.getElementById('clearSearchBtn');
+      if (clearBtn) {
+        clearBtn.classList.toggle('hidden', !value.trim());
+      }
+      renderServices();
+    }
+
+    function handleSearchSubmit(event) {
+      event.preventDefault();
+      const input = document.getElementById('portalSearchInput');
+      currentSearchQuery = input ? input.value : '';
+      renderServices();
+      const target = document.getElementById('services');
+      if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
+    function quickFilter(serviceId) {
+      const input = document.getElementById('portalSearchInput');
+      const found = servicesData.find((s) => s.id === serviceId);
+      const queryText = found ? found.title[currentLang] : serviceId;
+      if (input) input.value = queryText;
+      activeCategoryFilter = 'all';
+      currentSearchQuery = queryText;
+      document.getElementById('clearSearchBtn')?.classList.remove('hidden');
+      renderFilterPills();
+      renderServices();
+      document.getElementById('services')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
+    function clearPortalSearch() {
+      currentSearchQuery = '';
+      activeCategoryFilter = 'all';
+      const input = document.getElementById('portalSearchInput');
+      if (input) input.value = '';
+      document.getElementById('clearSearchBtn')?.classList.add('hidden');
+      renderFilterPills();
+      renderServices();
+    }
+
+    // Mobile menu controls
+    function toggleMobileMenu() {
+      const menu = document.getElementById('mobileMenu');
+      const openIcon = document.getElementById('menuOpenIcon');
+      const closeIcon = document.getElementById('menuCloseIcon');
+      const btn = document.getElementById('mobileMenuBtn');
+      if (!menu) return;
+
+      const isHidden = menu.classList.contains('hidden');
+      menu.classList.toggle('hidden', !isHidden);
+      openIcon?.classList.toggle('hidden', isHidden);
+      closeIcon?.classList.toggle('hidden', !isHidden);
+      btn?.setAttribute('aria-expanded', String(isHidden));
+    }
+
+    function closeMobileMenu() {
+      const menu = document.getElementById('mobileMenu');
+      const openIcon = document.getElementById('menuOpenIcon');
+      const closeIcon = document.getElementById('menuCloseIcon');
+      const btn = document.getElementById('mobileMenuBtn');
+      menu?.classList.add('hidden');
+      openIcon?.classList.remove('hidden');
+      closeIcon?.classList.add('hidden');
+      btn?.setAttribute('aria-expanded', 'false');
+    }
+
+    // Service Detail Modal
+    function openServiceModal(serviceId) {
+      const item = servicesData.find((s) => s.id === serviceId);
+      if (!item) return;
+
+      document.getElementById('serviceModalTitle').textContent = item.title[currentLang];
+      document.getElementById('serviceModalDesc').textContent = item.desc[currentLang];
+      document.getElementById('serviceModalTurnaround').textContent = item.turnaround[currentLang];
+
+      const listEl = document.getElementById('serviceModalChecklist');
+      listEl.innerHTML = item.requirements[currentLang].map((req) => `<li>${req}</li>`).join('');
+
+      const applyBtn = document.getElementById('serviceModalApplyBtn');
+      applyBtn.onclick = () => {
+        closeServiceModal();
+        openInquiryModal(item.id);
+      };
+
+      const modal = document.getElementById('serviceModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeServiceModal() {
+      const modal = document.getElementById('serviceModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    // Inquiry / Application Modal
+    function openInquiryModal(topic = 'general') {
+      const topicSelect = document.getElementById('serviceTopic');
+      if (topicSelect && Array.from(topicSelect.options).some((o) => o.value === topic)) {
+        topicSelect.value = topic;
+      }
+      const modal = document.getElementById('inquiryModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      document.getElementById('applicantName')?.focus();
+    }
+
+    function closeInquiryModal() {
+      const modal = document.getElementById('inquiryModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function submitInquiryForm(event) {
+      event.preventDefault();
+      const name = document.getElementById('applicantName')?.value.trim() || '';
+      const refCode = 'BH-' + Math.floor(100000 + Math.random() * 900000);
+      showToast(`${i18n[currentLang].toastSubmitted} ${refCode} (${name})`);
+      document.getElementById('inquiryForm')?.reset();
+      closeInquiryModal();
+    }
+
+    function submitInlineFeedback(event) {
+      event.preventDefault();
+      const name = document.getElementById('fbName')?.value.trim() || '';
+      const refCode = 'BH-FB-' + Math.floor(1000 + Math.random() * 9000);
+      showToast(`${i18n[currentLang].toastSubmitted} ${refCode} (${name})`);
+      document.getElementById('inlineFeedbackForm')?.reset();
+    }
+
+    // Non-blocking toast notification helper
+    function showToast(message) {
+      const container = document.getElementById('toastContainer');
+      if (!container) return;
+
+      const toast = document.createElement('div');
+      toast.className =
+        'pointer-events-auto rounded-2xl bg-civic-900 text-white px-4 py-3.5 shadow-2xl border border-gold-400/40 text-xs sm:text-sm font-medium flex items-start justify-between gap-3 animate-fade-in';
+      toast.innerHTML = `
+        <span>${message}</span>
+        <button type="button" onclick="this.parentElement.remove()" class="text-civic-300 hover:text-white font-bold shrink-0">✕</button>
+      `;
+      container.appendChild(toast);
+
+      setTimeout(() => {
+        toast.remove();
+      }, 5500);
+    }
+
+    // Close modals with Escape key or backdrop click
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        closeServiceModal();
+        closeInquiryModal();
+      }
+    });
+
+    ['serviceModal', 'inquiryModal'].forEach((id) => {
+      const el = document.getElementById(id);
+      el?.addEventListener('click', (e) => {
+        if (e.target === el) {
+          if (id === 'serviceModal') closeServiceModal();
+          else closeInquiryModal();
+        }
+      });
+    });
+
+    // Initialize portal on DOM ready
+    window.addEventListener('DOMContentLoaded', () => {
+      setLanguage('om');
+    });
+  </script>
+</body>
+</html>
